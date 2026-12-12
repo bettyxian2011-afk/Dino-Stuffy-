@@ -1,0 +1,29 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Binaries and large downloads — keep schemas/fixtures only
+data/raw/**
+!data/raw/.gitkeep
+data/verified/**
+!data/verified/.gitkeep
+data/manifests/**
+!data/manifests/.gitkeep
+!data/manifests/schema.md
+data/splits/**
+!data/splits/.gitkeep
+
+# Local reports with large artifacts
+reports/*.png
+reports/*.jpg
+reports/*.json
+!reports/.gitkeep
+reports/*.jsonl

@@ -1,0 +1,85 @@
+# FossilAI V1 hierarchical label taxonomy
+# Three independent axes per image — never coerce unknown taxon into a class.
+
+version: 1
+
+status:
+  - fossil
+  - non_fossil
+  - uncertain
+
+group:
+  - vertebrate
+  - invertebrate
+  - plant
+  - trace
+  - other
+
+morphology:
+  vertebrate:
+    - bone
+    - tooth
+    - fish_remains
+    - indeterminate_vertebrate
+  invertebrate:
+    - ammonoid
+    - bivalve
+    - gastropod
+    - brachiopod
+    - trilobite
+    - coral
+    - echinoderm
+    - other_invertebrate
+  plant:
+    - leaf_frond
+    - wood
+    - reproductive_structure
+    - indeterminate_plant
+  trace:
+    - track
+    - burrow_trail
+    - other_trace
+  # group=other has no morphology enum; leave morphology blank
+
+verification:
+  - expert
+  - source_metadata
+  - unverified
+
+completeness:
+  - complete
+  - fragment
+  - unknown
+
+# Optional free-text field (not an enum): taxon
+
+protocol: |
+  Labeling protocol (V1)
+
+  Status
+  - fossil: clearly a fossil specimen or fossilized remains.
+  - non_fossil: rock, modern shell, living organism, tool, or other non-fossil control.
+  - uncertain: cannot decide from the photo alone — do not force fossil/non_fossil.
+
+  Group
+  - Assign only when status is fossil (or strongly fossil-leaning uncertain for review).
+  - vertebrate / invertebrate / plant / trace / other.
+  - Use other when the fossil is real but group is unclear or outside the four buckets.
+
+  Morphology
+  - Must be consistent with group (see enums above).
+  - Prefer specific terms (trilobite, tooth) over indeterminate_* / other_*.
+  - Leave blank when group is other or morphology cannot be judged.
+
+  Taxon
+  - Free text from source metadata or expert ID. Never invent a genus.
+  - Blank is fine; blank taxon must not become a training class.
+
+  Verification
+  - unverified: raw acquisition default.
+  - source_metadata: labels suggested only from museum/GBIF fields (not training-ready).
+  - expert: human-reviewed accepted into data/verified/.
+
+  Non-fossil controls
+  - Keep ≥10% non_fossil + uncertain in the curated set.
+  - Prefer lookalike rocks, modern shells, and sediment textures that confuse field ID.

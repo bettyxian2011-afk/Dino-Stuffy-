@@ -1,0 +1,14 @@
+# Placeholder for Phase 3 — Experiment 001 (flat vs hierarchical DINOv2).
+# Not used until a verified 500-image set exists.
+
+name: experiment_001
+backbone: dinov2_vits14
+input_size: 224
+batch_size: 32
+epochs_heads: 20
+epochs_unfreeze: 5
+specimen_split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+primary_metric: macro_f1

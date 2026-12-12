@@ -4,6 +4,7 @@ Paleontology field companion — Flutter app. See repo docs:
 
 - [App development plan](../docs/app-development-plan.md)
 - [Iteration 7 Identify roadmap](../docs/iteration-7-identify-roadmap.md) (v0.1 → v1.0)
+- [FossilAI V1](../docs/fossilai-v1-plan.md) — hierarchical classifier research (`fossilai/`, branch `feat/FossilAI`)
 
 ## Run (mock Identify)
 

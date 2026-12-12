@@ -1,0 +1,95 @@
+# Seed queries and acquisition defaults for Phase 1 pilots.
+
+smithsonian:
+  base_url: https://api.si.edu/openaccess/api/v1.0
+  rows_per_page: 25
+  request_pause_seconds: 0.2
+  # Prefer queries known to return downloadable NMNH / education media.
+  queries:
+    - name: fossil_tooth
+      q: "tooth AND online_media_type:Images AND unit_code:NMNHPALEO"
+      suggest_group: vertebrate
+      suggest_morphology: tooth
+    - name: fossil_vertebra
+      q: "vertebra AND online_media_type:Images AND unit_code:NMNHPALEO"
+      suggest_group: vertebrate
+      suggest_morphology: bone
+    - name: bone
+      q: "bone AND fossil AND online_media_type:Images AND unit_code:NMNHPALEO"
+      suggest_group: vertebrate
+      suggest_morphology: bone
+    - name: brachiopod
+      q: "brachiopod AND online_media_type:Images AND unit_code:NMNHPALEO"
+      suggest_group: invertebrate
+      suggest_morphology: brachiopod
+    - name: bivalve
+      q: "bivalve AND fossil AND online_media_type:Images AND unit_code:NMNHPALEO"
+      suggest_group: invertebrate
+      suggest_morphology: bivalve
+    - name: gastropod
+      q: "gastropod AND fossil AND online_media_type:Images AND unit_code:NMNHPALEO"
+      suggest_group: invertebrate
+      suggest_morphology: gastropod
+    - name: coral
+      q: "coral AND fossil AND online_media_type:Images AND unit_code:NMNHPALEO"
+      suggest_group: invertebrate
+      suggest_morphology: coral
+    - name: echinoderm
+      q: "echinoid OR crinoid AND online_media_type:Images AND unit_code:NMNHPALEO"
+      suggest_group: invertebrate
+      suggest_morphology: echinoderm
+    - name: fossil_leaf
+      q: "leaf AND fossil AND online_media_type:Images"
+      suggest_group: plant
+      suggest_morphology: leaf_frond
+    - name: petrified_wood
+      q: "petrified wood AND online_media_type:Images"
+      suggest_group: plant
+      suggest_morphology: wood
+    - name: ammonite
+      q: "ammonite AND online_media_type:Images"
+      suggest_group: invertebrate
+      suggest_morphology: ammonoid
+    - name: trilobite
+      q: "trilobite AND online_media_type:Images AND unit_code:NMNHEDUCATION"
+      suggest_group: invertebrate
+      suggest_morphology: trilobite
+    - name: trace_fossil
+      q: "trace fossil OR ichnofossil AND online_media_type:Images"
+      suggest_group: trace
+      suggest_morphology: other_trace
+    # Broad fillers used when morphology-specific queries under-deliver.
+    - name: paleo_images_fill
+      q: "online_media_type:Images AND unit_code:NMNHPALEO"
+      suggest_group: other
+      suggest_morphology: ""
+    - name: education_fossil_fill
+      q: "fossil AND online_media_type:Images AND unit_code:NMNHEDUCATION"
+      suggest_group: other
+      suggest_morphology: ""
+
+gbif:
+  base_url: https://api.gbif.org/v1
+  basis_of_record: FOSSIL_SPECIMEN
+  media_type: StillImage
+  limit_per_page: 100
+  queries:
+    - name: fossil_specimen_images
+      # Broad FOSSIL_SPECIMEN + StillImage pull; rights filter applied post-fetch.
+      params: {}
+
+rights:
+  # Prefer clearly reusable licenses. Restricted media are skipped with a logged reason.
+  allowlist:
+    - CC0
+    - CC0 1.0
+    - Public Domain
+    - public domain
+    - http://creativecommons.org/publicdomain/zero/1.0/
+    - https://creativecommons.org/publicdomain/zero/1.0/
+    - PD
+  # Normalized tokens matched case-insensitively against license strings.
+  allow_tokens:
+    - cc0
+    - public domain
+    - publicdomain
