@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -32,11 +33,23 @@ def normalize_license(value: str | None) -> str:
     return " ".join(str(value).strip().lower().split())
 
 
+# NC / ND / SA variants are not accepted, so the match must be exactly "BY".
+_CC_BY = re.compile(
+    r"^(?:https?://(?:www\.)?creativecommons\.org/licenses/by/\d\.\d(?:/[a-z.]*)*"
+    r"|cc[ _-]by(?:[ _-]\d[._]\d)?)$"
+)
+
+
+def requires_attribution(license_value: str | None) -> bool:
+    """True for Creative Commons Attribution (BY) licenses."""
+    return bool(_CC_BY.match(normalize_license(license_value)))
+
+
 def is_reusable_license(
     license_value: str | None,
     rights_config: dict[str, Any] | None = None,
 ) -> RightsDecision:
-    """Allow only clearly reusable licenses (prefer CC0 / public domain)."""
+    """Allow CC0 / public domain, and CC BY when the config opts in."""
     cfg = rights_config if rights_config is not None else load_rights_config()
     raw = (license_value or "").strip()
     if not raw:
@@ -52,6 +65,9 @@ def is_reusable_license(
         if token and token in normalized:
             return RightsDecision(True, raw, f"allow_token:{token}")
 
+    if cfg.get("allow_cc_by") and requires_attribution(raw):
+        return RightsDecision(True, raw, "cc_by_with_credit")
+
     return RightsDecision(False, raw, "license_not_allowlisted")
 
 
@@ -61,9 +77,12 @@ def format_attribution(
     data_source: str | None = None,
     title: str | None = None,
     record_url: str | None = None,
+    license_value: str | None = None,
 ) -> str:
     parts = [p for p in (source, data_source, title) if p]
     attr = " — ".join(parts) if parts else source
     if record_url:
         attr = f"{attr} ({record_url})"
+    if requires_attribution(license_value):
+        attr = f"{attr} [{license_value}]"
     return attr

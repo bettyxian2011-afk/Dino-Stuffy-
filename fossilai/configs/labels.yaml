@@ -1,7 +1,63 @@
 # FossilAI V1 hierarchical label taxonomy
 # Three independent axes per image — never coerce unknown taxon into a class.
 
-version: 1
+version: 2
+
+# The user picks a section in the app, and each section has its own identifier.
+# Blank section = belongs to none of them (modern shell, pressed plant, tool)
+# or status is uncertain. Those rows are lookalike negatives.
+section:
+  - fossil
+  - rock
+  - shark_tooth
+  - footprint
+
+# section=fossil has no subtype: use group + morphology.
+subtype:
+  rock:
+    - conglomerate
+    - sandstone
+    - limestone
+    - shale
+    - basalt
+    - granite
+    - chert
+    - concrete
+    - other_rock
+  shark_tooth:
+    - megatooth
+    - snaggletooth
+    - gray_shark
+    - sand_tiger
+    - other_shark
+  footprint:
+    - theropod
+    - ornithopod
+    - bird
+    - quadruped
+    - other_track
+
+# Genus (lowercase) -> shark_tooth subtype. Rays and chimaeras are not sharks.
+shark_genera:
+  otodus: megatooth
+  carcharocles: megatooth
+  hemipristis: snaggletooth
+  carcharhinus: gray_shark
+  carcharias: sand_tiger
+  carcharodon: other_shark
+  cosmopolitodus: other_shark
+  isurus: other_shark
+  galeocerdo: other_shark
+  physogaleus: other_shark
+  negaprion: other_shark
+  sphyrna: other_shark
+  lamna: other_shark
+  cretolamna: other_shark
+  cretoxyrhina: other_shark
+  squalicorax: other_shark
+  odontaspis: other_shark
+  notorynchus: other_shark
+  hexanchus: other_shark
 
 status:
   - fossil
@@ -55,6 +111,14 @@ completeness:
 
 protocol: |
   Labeling protocol (V1)
+
+  Section
+  - The specific section wins: an isolated shark tooth is shark_tooth and a
+    footprint or trackway is footprint, never fossil.
+  - Other teeth (ray plates, mammals, reptiles), jaws with teeth still in
+    place, burrows and trails stay in fossil.
+  - rock is only for real rock. Modern shells, pressed plants and tools have
+    no section.
 
   Status
   - fossil: clearly a fossil specimen or fossilized remains.

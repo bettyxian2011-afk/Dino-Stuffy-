@@ -33,7 +33,12 @@ def _load_image_bytes_resized(image_path: Path, *, max_side: int = 1280) -> byte
 
 SYSTEM_INSTRUCTIONS = """You label museum specimen photos for FossilAI training review.
 Return ONLY valid JSON (no markdown fences) with keys:
-status, group, morphology, completeness, taxon, confidence, rationale, conflicts.
+section, subtype, status, group, morphology, completeness, taxon, confidence,
+rationale, conflicts.
+
+section: fossil | rock | shark_tooth | footprint | ""
+  (blank for modern shells, pressed plants, tools, or when uncertain)
+subtype: must match the section; blank if section is fossil or blank, or unsure
 
 status: fossil | non_fossil | uncertain
 group: vertebrate | invertebrate | plant | trace | other | "" 
@@ -48,6 +53,10 @@ conflicts: array of short strings (empty if none)
 Rules:
 - Herbarium sheets / living plants / modern Angiosperm catalogs → non_fossil (blank group/morphology).
 - Place names like "Petrified Forest" alone do NOT make a specimen a fossil.
+- A loose shark tooth → shark_tooth. Ray plates, other animals' teeth, and jaws
+  with teeth still in place → fossil.
+- A footprint or trackway → footprint (trace + track). Burrows and trails → fossil.
+- rock is only for real rock (status non_fossil).
 - "Seed fern" is a plant group name → usually leaf_frond, NOT reproductive_structure.
 - "Dicot leaf" / leaf impression → plant + leaf_frond.
 - Prefer uncertain + low confidence when image and page disagree or evidence is weak.
@@ -67,6 +76,8 @@ def build_user_prompt(
     data = labels or load_labels()
     morph = data.get("morphology") or {}
     return (
+        f"Allowed section: {data.get('section')}\n"
+        f"Allowed subtype by section: {json.dumps(data.get('subtype') or {})}\n"
         f"Allowed status: {data.get('status')}\n"
         f"Allowed group: {data.get('group')}\n"
         f"Allowed morphology by group: {json.dumps(morph)}\n"

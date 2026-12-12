@@ -79,6 +79,8 @@ gbif:
       params: {}
 
 rights:
+  # CC BY is accepted with credit. NC, ND, SA and unlabelled images are not.
+  allow_cc_by: true
   # Prefer clearly reusable licenses. Restricted media are skipped with a logged reason.
   allowlist:
     - CC0

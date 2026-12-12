@@ -18,6 +18,8 @@ MANIFEST_COLUMNS = [
     "local_path",
     "license",
     "attribution",
+    "section",
+    "subtype",
     "status",
     "group",
     "morphology",

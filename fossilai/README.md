@@ -41,7 +41,7 @@ Outputs:
 - Skip log: `data/raw/smithsonian_skips.jsonl`
 - Manifest: `data/manifests/smithsonian_pilot.csv` / `raw_unified.csv`
 
-License gate prefers **CC0 / public domain**. Restricted media are skipped with reasons.
+License gate accepts **CC0, public domain and CC BY** (credit is stored in `attribution`). The image itself must carry the license. NC, ND, SA and unlabelled images are skipped with reasons.
 
 ## Phase 2 — review → verified
 
@@ -50,7 +50,9 @@ python scripts/04_review_export.py --prefill
 # Assisted (needs GEMINI_API_KEY in fossilai/.env):
 python scripts/09_assisted_review.py
 # Spot-check only review_audit.csv, then:
-python scripts/07_apply_verified.py --review data/manifests/review_queue_abs.csv
+# Only for review files made before sections existed:
+python scripts/10_add_sections.py
+python scripts/07_apply_verified.py --review data/manifests/review_queue_sections.csv
 python scripts/08_specimen_split.py
 ```
 

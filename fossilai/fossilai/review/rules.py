@@ -5,12 +5,19 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from fossilai.labels import load_labels, validate_label_triplet
+from fossilai.labels import (
+    derive_section,
+    load_labels,
+    validate_label_triplet,
+    validate_section,
+)
 from fossilai.review.page_fetch import page_signal_summary
 
 
 @dataclass
 class LabelProposal:
+    section: str = ""
+    subtype: str = ""
     status: str = ""
     group: str = ""
     morphology: str = ""
@@ -41,6 +48,43 @@ def _blank_for_status(proposal: LabelProposal) -> None:
         proposal.morphology = ""
 
 
+def _apply_section(p: LabelProposal, labels: dict[str, Any]) -> None:
+    """Make section and subtype agree with the other labels.
+
+    Anything the rules cannot settle is recorded as a conflict, which sends the
+    row to a person.
+    """
+    if p.status == "uncertain":
+        p.section = p.subtype = ""
+        return
+    if p.status == "non_fossil":
+        if p.section != "rock":
+            p.section = p.subtype = ""
+    elif p.status == "fossil":
+        derived, subtype = derive_section(
+            p.status, p.group, p.morphology, p.taxon, labels
+        )
+        if derived == "fossil" and p.section == "shark_tooth":
+            # The model sees a shark tooth but the taxon is not a known shark.
+            p.conflicts.append("shark_tooth_taxon_unconfirmed")
+        elif derived == "shark_tooth" and p.section == "fossil":
+            # A known shark, but maybe a jaw rather than one loose tooth.
+            p.conflicts.append("shark_taxon_vs_fossil_section")
+        else:
+            p.section = derived
+        if p.section == "shark_tooth" and subtype:
+            p.subtype = subtype
+        if p.section == "fossil":
+            p.subtype = ""
+
+    problems = validate_section(
+        p.section, p.subtype, p.status, p.group, p.morphology, labels
+    )
+    if any(x.startswith("subtype") for x in problems):
+        p.subtype = ""
+    p.conflicts.extend(problems)
+
+
 def apply_rules(
     proposal: LabelProposal,
     *,
@@ -51,6 +95,8 @@ def apply_rules(
     labels = load_labels()
     audit_reasons: list[str] = []
     p = LabelProposal(
+        section=_norm(proposal.section).lower(),
+        subtype=_norm(proposal.subtype).lower(),
         status=_norm(proposal.status).lower(),
         group=_norm(proposal.group).lower(),
         morphology=_norm(proposal.morphology).lower(),
@@ -124,6 +170,8 @@ def apply_rules(
     if problems2:
         audit_reasons.extend(problems2)
         p.confidence = "low"
+
+    _apply_section(p, labels)
 
     if p.status == "uncertain":
         audit_reasons.append("status_uncertain")
@@ -205,6 +253,8 @@ def parse_model_json(data: dict[str, Any]) -> LabelProposal:
     if isinstance(conflicts, str):
         conflicts = [conflicts]
     return LabelProposal(
+        section=_norm(data.get("section")),
+        subtype=_norm(data.get("subtype")),
         status=_norm(data.get("status")),
         group=_norm(data.get("group")),
         morphology=_norm(data.get("morphology")),

@@ -96,8 +96,15 @@ def extract_media_hits(occurrence: dict[str, Any]) -> list[GbifMediaHit]:
                 gbif_id=gbif_id,
                 scientific_name=scientific,
                 media_url=str(url),
-                license=media.get("license") or occurrence.get("license"),
-                rights_holder=media.get("rightsHolder"),
+                # The occurrence license covers the data record, not the photo,
+                # so an image without its own license stays unlicensed.
+                license=media.get("license"),
+                rights_holder=(
+                    media.get("creator")
+                    or media.get("rightsHolder")
+                    or occurrence.get("rightsHolder")
+                    or occurrence.get("institutionCode")
+                ),
                 source_url=source_url,
                 raw={"occurrence": occurrence, "media": media},
             )

@@ -1,7 +1,21 @@
 # FossilAI label cheat sheet (review)
 
 Use this while filling `review_queue_abs.csv`.  
-Order: **status → group → morphology**.
+Order: **section → status → group → morphology**.
+
+---
+
+## 0. Section (which identifier learns from this photo)
+
+| section | Use for | status / group / morphology |
+|---|---|---|
+| **fossil** | Any fossil not covered below, including ray plates, mammal teeth, jaws with teeth in place, burrows and trails | `fossil` + group + morphology |
+| **rock** | Real rock only. Set `subtype` (shale, basalt…) | `non_fossil`, rest blank |
+| **shark_tooth** | One loose shark tooth. Set `subtype` (megatooth, snaggletooth, gray_shark, sand_tiger, other_shark) | `fossil` / `vertebrate` / `tooth` |
+| **footprint** | Footprint or trackway. Set `subtype` (theropod, ornithopod, bird, quadruped, other_track) | `fossil` / `trace` / `track` |
+| *(blank)* | Modern shell, pressed plant, tool, or uncertain | `non_fossil` or `uncertain` |
+
+The specific section wins: a loose shark tooth is never `fossil`. Leave `subtype` blank when unsure.
 
 ---
 

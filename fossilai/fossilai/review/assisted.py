@@ -21,6 +21,8 @@ AUDIT_COLUMNS = [
     "specimen_id",
     "source_url",
     "local_path",
+    "section",
+    "subtype",
     "status",
     "group",
     "morphology",
@@ -101,6 +103,8 @@ def review_one_row(
 
     result = apply_rules(proposal, page_text=page.text, page_ok=page.ok)
     p = result.proposal
+    updated["section"] = p.section
+    updated["subtype"] = p.subtype
     updated["status"] = p.status
     updated["group"] = p.group
     updated["morphology"] = p.morphology
@@ -117,6 +121,8 @@ def review_one_row(
             "specimen_id": _filled(row.get("specimen_id")),
             "source_url": source_url,
             "local_path": str(local_path),
+            "section": p.section,
+            "subtype": p.subtype,
             "status": p.status,
             "group": p.group,
             "morphology": p.morphology,
@@ -133,6 +139,8 @@ def review_one_row(
         "confidence": p.confidence,
         "audit": result.audit,
         "audit_reasons": result.audit_reasons,
+        "section": p.section,
+        "subtype": p.subtype,
         "status": p.status,
         "group": p.group,
         "morphology": p.morphology,

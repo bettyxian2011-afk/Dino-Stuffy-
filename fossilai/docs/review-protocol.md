@@ -22,7 +22,8 @@ python scripts/09_assisted_review.py
 # Human: only open data/manifests/review_audit.csv (conflicts / uncertain)
 # Fix those rows in review_queue_assisted.csv, set verification=expert when accepted
 
-python scripts/07_apply_verified.py --review data/manifests/review_queue_assisted.csv
+# Review files made before sections existed: run scripts/10_add_sections.py first
+python scripts/07_apply_verified.py --review data/manifests/review_queue_sections.csv
 
 # When verified set is large enough:
 python scripts/08_specimen_split.py
@@ -39,6 +40,8 @@ python scripts/08_specimen_split.py
 
 | Column | Required | Notes |
 |--------|----------|--------|
+| `section` | when fossil or rock | `fossil` / `rock` / `shark_tooth` / `footprint`; blank for lookalikes |
+| `subtype` | recommended | Rock type, shark type or track-maker group |
 | `status` | yes | `fossil` / `non_fossil` / `uncertain` |
 | `group` | when fossil | `vertebrate` / `invertebrate` / `plant` / `trace` / `other` |
 | `morphology` | when group known | Must match group enums in `configs/labels.yaml` |
@@ -59,9 +62,11 @@ python scripts/08_specimen_split.py
 
 Printed by `07_apply_verified.py` → `reports/coverage_gate.json`:
 
-1. All 5 groups represented: vertebrate, invertebrate, plant, trace, other
-2. ≥10% `non_fossil` + `uncertain` controls
-3. Target **500** expert-reviewed images before training
+Each section has its own gate, because each identifier is trained separately:
+
+1. Images: fossil 200, rock 200, shark_tooth 200, footprint 150
+2. Lookalikes (no section): at least 10% of the section target
+3. Fossil only: all 5 groups represented
 
 Current raw pool is ~200 CC0 images (100 SI + 100 GBIF). Grow acquisition + review until gates pass.
 

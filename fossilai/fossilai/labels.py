@@ -56,3 +56,74 @@ def validate_label_triplet(
                 )
 
     return problems
+
+
+def shark_subtype_for_taxon(
+    taxon: str | None, labels: dict[str, Any] | None = None
+) -> str:
+    """Return the shark_tooth subtype for a taxon name, or "" if not a known shark."""
+    data = labels or load_labels()
+    words = (taxon or "").strip().lower().split()
+    if not words:
+        return ""
+    return (data.get("shark_genera") or {}).get(words[0], "")
+
+
+def derive_section(
+    status: str | None,
+    group: str | None,
+    morphology: str | None,
+    taxon: str | None = None,
+    labels: dict[str, Any] | None = None,
+) -> tuple[str, str]:
+    """Return (section, subtype) implied by the V1 labels.
+
+    Rock is never implied: non_fossil also covers modern shells and plants, so
+    a reviewer has to say that something is rock.
+    """
+    if status != "fossil":
+        return "", ""
+    if group == "trace" and morphology == "track":
+        return "footprint", ""
+    if group == "vertebrate" and morphology == "tooth":
+        shark = shark_subtype_for_taxon(taxon, labels)
+        if shark:
+            return "shark_tooth", shark
+    return "fossil", ""
+
+
+def validate_section(
+    section: str | None,
+    subtype: str | None,
+    status: str | None,
+    group: str | None,
+    morphology: str | None,
+    labels: dict[str, Any] | None = None,
+) -> list[str]:
+    """Check section and subtype against each other and the V1 labels."""
+    data = labels or load_labels()
+    problems: list[str] = []
+    section = section or ""
+    subtype = subtype or ""
+
+    if section and section not in data["section"]:
+        return [f"unknown section: {section}"]
+
+    allowed = (data.get("subtype") or {}).get(section) or []
+    if subtype and subtype not in allowed:
+        problems.append(f"subtype {subtype!r} not valid for section {section!r}")
+
+    if status == "fossil" and not section:
+        problems.append("fossil needs a section")
+    if section == "rock" and status != "non_fossil":
+        problems.append("section 'rock' needs status non_fossil")
+    if section in {"fossil", "shark_tooth", "footprint"} and status != "fossil":
+        problems.append(f"section {section!r} needs status fossil")
+    if section == "shark_tooth" and (group, morphology) != ("vertebrate", "tooth"):
+        problems.append("section 'shark_tooth' needs vertebrate / tooth")
+    is_track = (group, morphology) == ("trace", "track")
+    if section == "footprint" and not is_track:
+        problems.append("section 'footprint' needs trace / track")
+    if section == "fossil" and is_track:
+        problems.append("trace / track belongs in section 'footprint'")
+    return problems

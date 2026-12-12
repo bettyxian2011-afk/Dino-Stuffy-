@@ -12,6 +12,8 @@ CSV columns written by acquisition / merge scripts:
 | `local_path` | Path under `data/raw/…` |
 | `license` | Raw license string (must pass rights allowlist) |
 | `attribution` | Human-readable credit |
+| `section` | `fossil` / `rock` / `shark_tooth` / `footprint`, or blank for none of them |
+| `subtype` | Depends on `section`, see `configs/labels.yaml`; blank for `fossil` |
 | `status` | `fossil` / `non_fossil` / `uncertain` |
 | `group` | `vertebrate` / `invertebrate` / `plant` / `trace` / `other` |
 | `morphology` | See `configs/labels.yaml` |
@@ -28,4 +30,4 @@ Image binaries are gitignored; this schema and tiny fixtures may be committed.
 
 Extra columns: `file_exists`, `suggested_status`, `suggested_group`, `suggested_morphology`, `reviewer_notes`.
 
-Verified columns (`status`, `group`, `morphology`, `verification`, `completeness`) start blank (or prefilled suggestions with `--prefill`). Only `verification=expert` rows are copied into `verified.csv` / `data/verified/` by `07_apply_verified.py`.
+Verified columns (`section`, `subtype`, `status`, `group`, `morphology`, `verification`, `completeness`) start blank (or prefilled suggestions with `--prefill`). Only `verification=expert` rows are copied into `verified.csv` / `data/verified/` by `07_apply_verified.py`.

@@ -53,6 +53,9 @@ def test_validate_and_apply_verified(tmp_path: Path):
                 "local_path": str(src),
                 "source_url": "",
                 "license": "CC0",
+                "attribution": "credit line",
+                "section": "fossil",
+                "subtype": "",
                 "taxon": "Elrathia",
                 "suggested_status": "fossil",
                 "suggested_group": "invertebrate",
@@ -74,28 +77,26 @@ def test_validate_and_apply_verified(tmp_path: Path):
         verified_root=verified_root,
     )
     assert len(result["accepted"]) == 1
+    assert result["accepted"][0]["section"] == "fossil"
+    assert result["accepted"][0]["attribution"] == "credit line"
     assert (verified_root / "sp1" / "img1.jpg").is_file()
 
 
-def test_coverage_report_gates():
+def test_coverage_is_per_section():
+    groups = ["vertebrate", "invertebrate", "plant", "trace", "other"]
     frame = pd.DataFrame(
         {
-            "status": ["fossil"] * 9 + ["non_fossil"],
-            "group": [
-                "vertebrate",
-                "invertebrate",
-                "plant",
-                "trace",
-                "other",
-                "vertebrate",
-                "invertebrate",
-                "plant",
-                "trace",
-                "other",
-            ],
+            "section": ["fossil"] * 5 + ["shark_tooth"] * 2 + [""],
+            "subtype": [""] * 5 + ["megatooth", ""] + [""],
+            "group": groups + ["vertebrate"] * 2 + [""],
         }
     )
-    report = coverage_report(frame)
-    assert report["groups_ok"] is True
-    assert report["control_ok"] is True
-    assert report["ready_for_training_gate"] is False  # n < 500
+    targets = {"fossil": 5, "shark_tooth": 5}
+    report = coverage_report(frame, targets)
+    assert report["lookalikes"] == 1
+    assert report["sections"]["fossil"]["ready"] is True
+    assert report["sections"]["shark_tooth"]["ready"] is False
+    assert report["sections"]["shark_tooth"]["subtypes"] == {"megatooth": 1, "unset": 1}
+
+    no_lookalikes = coverage_report(frame[frame["section"] != ""], targets)
+    assert no_lookalikes["sections"]["fossil"]["ready"] is False

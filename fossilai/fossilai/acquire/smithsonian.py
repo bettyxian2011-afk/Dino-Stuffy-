@@ -503,6 +503,7 @@ def acquire_smithsonian_pilot(
                         data_source=record.data_source,
                         title=record.title,
                         record_url=record.record_url,
+                        license_value=media.license or record.metadata_license,
                     )
                     sidecar = {
                         "image_id": image_id,

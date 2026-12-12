@@ -74,6 +74,7 @@ def main() -> int:
                 data_source=hit.rights_holder,
                 title=hit.scientific_name,
                 record_url=hit.source_url,
+                license_value=hit.license,
             )
             sidecar = {
                 "image_id": image_id,

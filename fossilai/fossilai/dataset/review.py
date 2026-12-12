@@ -9,7 +9,7 @@ from typing import Any
 import pandas as pd
 
 from fossilai.dataset.paths import PACKAGE_ROOT, resolve_repo_path, to_repo_relative
-from fossilai.labels import load_labels, validate_label_triplet
+from fossilai.labels import load_labels, validate_label_triplet, validate_section
 
 REVIEW_COLUMNS = [
     "image_id",
@@ -20,10 +20,13 @@ REVIEW_COLUMNS = [
     "file_exists",
     "source_url",
     "license",
+    "attribution",
     "taxon",
     "suggested_status",
     "suggested_group",
     "suggested_morphology",
+    "section",
+    "subtype",
     "status",
     "group",
     "morphology",
@@ -107,6 +110,8 @@ def build_review_frame(
         frame["morphology"] = ""
         frame["completeness"] = ""
 
+    frame["section"] = ""
+    frame["subtype"] = ""
     # Always require an explicit human verification mark
     frame["verification"] = ""
     frame["reviewer_notes"] = ""
@@ -159,6 +164,16 @@ def validate_review_row(row: dict[str, Any], labels: dict[str, Any] | None = Non
 
     problems.extend(
         validate_label_triplet(
+            status or None,
+            group or None,
+            morphology or None,
+            labels=data,
+        )
+    )
+    problems.extend(
+        validate_section(
+            _filled(row.get("section")),
+            _filled(row.get("subtype")),
             status or None,
             group or None,
             morphology or None,
@@ -248,7 +263,9 @@ def apply_verified_reviews(
                 "media_url": "",
                 "local_path": to_repo_relative(dest, base),
                 "license": _filled(raw.get("license")),
-                "attribution": "",
+                "attribution": _filled(raw.get("attribution")),
+                "section": _filled(raw.get("section")),
+                "subtype": _filled(raw.get("subtype")),
                 "status": _filled(raw.get("status")),
                 "group": _filled(raw.get("group")),
                 "morphology": _filled(raw.get("morphology")),
@@ -269,38 +286,44 @@ def apply_verified_reviews(
     }
 
 
-def coverage_report(frame: pd.DataFrame) -> dict[str, Any]:
-    """Coverage gates for the curated POC (plan Phase 2)."""
-    n = len(frame)
-    if n == 0:
-        return {
-            "n": 0,
-            "groups_present": [],
-            "missing_groups": ["vertebrate", "invertebrate", "plant", "trace", "other"],
-            "control_fraction": 0.0,
-            "control_ok": False,
-            "groups_ok": False,
-            "ready_for_training_gate": False,
-        }
+# Reviewed images wanted per section before its identifier is trained.
+SECTION_TARGETS = {"fossil": 200, "rock": 200, "shark_tooth": 200, "footprint": 150}
+FOSSIL_GROUPS = {"vertebrate", "invertebrate", "plant", "trace", "other"}
+MIN_CONTROL_FRACTION = 0.10
 
-    groups = sorted({g for g in frame["group"].astype(str).str.strip() if g})
-    required = {"vertebrate", "invertebrate", "plant", "trace", "other"}
-    missing = sorted(required - set(groups))
-    controls = frame["status"].astype(str).isin(["non_fossil", "uncertain"]).sum()
-    control_fraction = float(controls) / float(n)
-    groups_ok = len(missing) == 0
-    control_ok = control_fraction >= 0.10
-    return {
-        "n": n,
-        "groups_present": groups,
-        "missing_groups": missing,
-        "control_count": int(controls),
-        "control_fraction": control_fraction,
-        "control_ok": control_ok,
-        "groups_ok": groups_ok,
-        "ready_for_training_gate": groups_ok and control_ok and n >= 500,
-        "notes": (
-            "Training gate wants ≥500 expert images, all 5 groups, "
-            "and ≥10% non_fossil+uncertain controls."
-        ),
-    }
+
+def coverage_report(
+    frame: pd.DataFrame, targets: dict[str, int] | None = None
+) -> dict[str, Any]:
+    """Training gate for each section.
+
+    Sections are trained separately, so each has its own gate: enough images,
+    and at least 10% as many lookalikes (rows with no section) to teach the
+    identifier to say "this is not one of mine". The fossil section also needs
+    every fossil group.
+    """
+    targets = targets or SECTION_TARGETS
+    section = frame["section"].astype(str).str.strip()
+    lookalikes = int((section == "").sum())
+
+    sections: dict[str, Any] = {}
+    for name, target in targets.items():
+        rows = frame[section == name]
+        n = len(rows)
+        entry: dict[str, Any] = {
+            "n": n,
+            "target": target,
+            "subtypes": rows["subtype"].replace("", "unset").value_counts().to_dict()
+            if "subtype" in rows.columns
+            else {},
+            "lookalikes_ok": lookalikes >= MIN_CONTROL_FRACTION * target,
+        }
+        ready = n >= target and entry["lookalikes_ok"]
+        if name == "fossil":
+            groups = {g for g in rows["group"].astype(str).str.strip() if g}
+            entry["missing_groups"] = sorted(FOSSIL_GROUPS - groups)
+            ready = ready and not entry["missing_groups"]
+        entry["ready"] = ready
+        sections[name] = entry
+
+    return {"n": len(frame), "lookalikes": lookalikes, "sections": sections}

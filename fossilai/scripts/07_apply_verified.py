@@ -2,7 +2,7 @@
 """Accept expert-reviewed rows into data/verified/ + verified manifest.
 
 Only verification=expert (default) is accepted. Validates label enums and
-copies images. Prints coverage gates (groups + non-fossil/uncertain controls).
+copies images. Prints the training gate for each section.
 """
 
 from __future__ import annotations
@@ -65,7 +65,7 @@ def main() -> int:
 
     accepted_frame = pd.DataFrame(result["accepted"])
     if accepted_frame.empty:
-        accepted_frame = pd.DataFrame(columns=["status", "group"])
+        accepted_frame = pd.DataFrame(columns=["section", "subtype", "group"])
     report = coverage_report(accepted_frame)
     args.coverage_json.parent.mkdir(parents=True, exist_ok=True)
     args.coverage_json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -77,15 +77,14 @@ def main() -> int:
             print(f"  reject {item.get('image_id')}: {item.get('reason')} ({item.get('detail')})", flush=True)
         if len(result["rejected"]) > 5:
             print(f"  … {len(result['rejected']) - 5} more", flush=True)
-    print(
-        f"Coverage: n={report['n']} groups_ok={report['groups_ok']} "
-        f"control_ok={report['control_ok']} "
-        f"control_fraction={report['control_fraction']:.2%} "
-        f"ready={report['ready_for_training_gate']}",
-        flush=True,
-    )
-    if report["missing_groups"]:
-        print(f"  missing groups: {', '.join(report['missing_groups'])}", flush=True)
+    for name, entry in report["sections"].items():
+        missing = entry.get("missing_groups")
+        print(
+            f"  {name}: {entry['n']}/{entry['target']} ready={entry['ready']}"
+            + (f" missing groups: {', '.join(missing)}" if missing else ""),
+            flush=True,
+        )
+    print(f"  lookalikes (no section): {report['lookalikes']}", flush=True)
     print(f"Coverage JSON: {args.coverage_json}", flush=True)
     return 0
 
