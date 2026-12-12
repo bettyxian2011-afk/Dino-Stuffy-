@@ -11,6 +11,7 @@ import '../../data/services/identify_refine_copy.dart';
 import '../../data/services/rock_lithology.dart';
 import '../../models/captured_specimen.dart';
 import '../../models/id_result.dart';
+import '../../models/identify_section.dart';
 import '../../theme/strata_theme.dart';
 import '../../widgets/confidence_pill.dart';
 import '../../widgets/glass_icon_button.dart';
@@ -35,6 +36,8 @@ class IdResultScreen extends StatefulWidget {
 class _IdResultScreenState extends State<IdResultScreen> {
   late Future<IdResult> _future;
   String? _userNotes;
+  late IdentifySection _section =
+      widget.captured?.section ?? IdentifySection.fossil;
 
   @override
   void initState() {
@@ -46,13 +49,38 @@ class _IdResultScreenState extends State<IdResultScreen> {
     final notes = userNotes ?? _userNotes;
     final captured = widget.captured;
     if (captured != null) {
-      return widget.repository.identify(captured.bytes, userNotes: notes);
+      return widget.repository.identify(
+        captured.bytes,
+        userNotes: notes,
+        section: _section,
+        outline: captured.outline,
+      );
     }
     return widget.repository.getMockResult(widget.specimenId);
   }
 
   void _retry() {
     setState(() {
+      _future = _loadResult();
+    });
+  }
+
+  /// Runs another section's identifier because the user asked for it.
+  void _changeSection(IdentifySection section) {
+    final captured = widget.captured!;
+    if (section == IdentifySection.footprint) {
+      context.pushReplacement(
+        '/trace-footprint',
+        extra: CapturedSpecimen(
+          bytes: captured.bytes,
+          path: captured.path,
+          section: section,
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _section = section;
       _future = _loadResult();
     });
   }
@@ -93,8 +121,10 @@ class _IdResultScreenState extends State<IdResultScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Matching your photo against curated genera'
-                      '${widget.captured != null ? ' and live vision' : ''}.',
+                      _section == IdentifySection.fossil
+                          ? 'Matching your photo against curated genera'
+                                '${widget.captured != null ? ' and live vision' : ''}.'
+                          : 'Running the ${_section.label.toLowerCase()} identifier.',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.dmSans(
                         color: StrataColors.muted,
@@ -166,6 +196,7 @@ class _IdResultScreenState extends State<IdResultScreen> {
           previewBytes: widget.captured?.bytes,
           initialNotes: _userNotes,
           onReIdentify: widget.captured != null ? _reIdentifyWithNotes : null,
+          onChangeSection: widget.captured != null ? _changeSection : null,
         );
       },
     );
@@ -182,10 +213,17 @@ class _DefaultRepo implements IdentifyRepository {
   }
 
   @override
-  Future<IdResult> identify(Uint8List bytes, {String? userNotes}) {
+  Future<IdResult> identify(
+    Uint8List bytes, {
+    String? userNotes,
+    IdentifySection section = IdentifySection.fossil,
+    List<Offset>? outline,
+  }) {
     return StrataServices.identifyRepository.identify(
       bytes,
       userNotes: userNotes,
+      section: section,
+      outline: outline,
     );
   }
 }
@@ -196,12 +234,14 @@ class _IdResultBody extends StatefulWidget {
     this.previewBytes,
     this.initialNotes,
     this.onReIdentify,
+    this.onChangeSection,
   });
 
   final IdResult result;
   final Uint8List? previewBytes;
   final String? initialNotes;
   final void Function(String notes)? onReIdentify;
+  final ValueChanged<IdentifySection>? onChangeSection;
 
   @override
   State<_IdResultBody> createState() => _IdResultBodyState();
@@ -214,22 +254,14 @@ class _IdResultBodyState extends State<_IdResultBody> {
 
   @override
   Widget build(BuildContext context) {
-    // Rock-only path (no genera).
-    if (result.isRockAssessment) {
-      return _NonFossilResultBody(
+    // No genus to show: rocks, footprints, mismatches and unclear photos.
+    if (result.isRockAssessment || result.candidates.isEmpty) {
+      return _NoGenusResultBody(
         result: result,
         previewBytes: widget.previewBytes,
         initialNotes: widget.initialNotes,
         onReIdentify: widget.onReIdentify,
-      );
-    }
-    // Uncertain with no provisional genera — photo tip only.
-    if (result.isUncertain && result.candidates.isEmpty) {
-      return _NonFossilResultBody(
-        result: result,
-        previewBytes: widget.previewBytes,
-        initialNotes: widget.initialNotes,
-        onReIdentify: widget.onReIdentify,
+        onChangeSection: widget.onChangeSection,
       );
     }
 
@@ -360,6 +392,13 @@ class _IdResultBodyState extends State<_IdResultBody> {
                           ),
                           const SizedBox(height: 20),
                         ],
+                        if (widget.onChangeSection != null) ...[
+                          _ChangeSectionRow(
+                            result: result,
+                            onChanged: widget.onChangeSection!,
+                          ),
+                          const SizedBox(height: 20),
+                        ],
                         Row(
                           children: [
                             if (showProfileCta)
@@ -483,26 +522,31 @@ class _PhotoQualityCallout extends StatelessWidget {
   }
 }
 
-class _NonFossilResultBody extends StatelessWidget {
-  const _NonFossilResultBody({
+class _NoGenusResultBody extends StatelessWidget {
+  const _NoGenusResultBody({
     required this.result,
     this.previewBytes,
     this.initialNotes,
     this.onReIdentify,
+    this.onChangeSection,
   });
 
   final IdResult result;
   final Uint8List? previewBytes;
   final String? initialNotes;
   final void Function(String notes)? onReIdentify;
+  final ValueChanged<IdentifySection>? onChangeSection;
 
   @override
   Widget build(BuildContext context) {
     final isRock = result.isRockAssessment;
-    final title = isRock
-        ? RockLithology.displayName(result.rockType)
-        : 'Uncertain';
-    final headline = isRock ? 'May not be a fossil' : result.matchLabel;
+    final title =
+        result.title ??
+        (isRock ? RockLithology.displayName(result.rockType) : 'Uncertain');
+    // Only the fossil section needs warning that the photo may be plain rock.
+    final headline = isRock && result.section == IdentifySection.fossil
+        ? 'May not be a fossil'
+        : result.matchLabel;
 
     return Scaffold(
       backgroundColor: StrataColors.cream,
@@ -627,6 +671,13 @@ class _NonFossilResultBody extends StatelessWidget {
                     onSubmit: onReIdentify!,
                   ),
                 ],
+                if (onChangeSection != null) ...[
+                  const SizedBox(height: 20),
+                  _ChangeSectionRow(
+                    result: result,
+                    onChanged: onChangeSection!,
+                  ),
+                ],
                 const SizedBox(height: 24),
                 GradientCtaButton(
                   label: 'Try another photo',
@@ -642,6 +693,49 @@ class _NonFossilResultBody extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Re-runs the photo in another section, only when the user taps one.
+class _ChangeSectionRow extends StatelessWidget {
+  const _ChangeSectionRow({required this.result, required this.onChanged});
+
+  final IdResult result;
+  final ValueChanged<IdentifySection> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final suggested = result.suggestedSection;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          suggested == null
+              ? 'Not ${result.section.noun}? Identify it as:'
+              : 'This looks more like ${suggested.noun}. Identify it as:',
+          style: GoogleFonts.dmSans(
+            color: StrataColors.ink,
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final section in IdentifySection.values)
+              if (section != result.section)
+                ChoiceChip(
+                  label: Text(section.label),
+                  selected: section == suggested,
+                  showCheckmark: false,
+                  onSelected: (_) => onChanged(section),
+                ),
+          ],
+        ),
+      ],
     );
   }
 }

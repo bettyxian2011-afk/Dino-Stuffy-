@@ -1,3 +1,5 @@
+import 'dart:ui' show Offset;
+
 import 'package:flutter/foundation.dart';
 
 import '../config/strata_config.dart';
@@ -11,9 +13,11 @@ import 'repositories/firestore_period_repository.dart';
 import 'repositories/ics_period_repository.dart';
 import 'repositories/gemini_identify_repository.dart';
 import 'repositories/identify_repository.dart';
+import 'repositories/section_identifiers.dart';
 import 'repositories/taxon_repository.dart';
 import 'services/firebase_bootstrap.dart';
 import 'services/gemini_vision_service.dart';
+import 'services/section_vision.dart';
 
 /// Shared repositories initialized once at app startup.
 class StrataServices {
@@ -29,7 +33,7 @@ class StrataServices {
 
   /// True when the live Gemini identify adapter is active.
   static bool get isUsingLiveIdentify =>
-      _identifyRepository is GeminiIdentifyRepository;
+      _identifyRepository is SectionedIdentifyRepository;
 
   /// True after a successful Firebase app construction.
   static bool get isFirebaseReady => _firebaseReady;
@@ -93,7 +97,7 @@ class StrataServices {
     );
     debugPrint(
       isUsingLiveIdentify
-          ? 'StrataServices: GeminiIdentifyRepository (live vision)'
+          ? 'StrataServices: SectionedIdentifyRepository (live vision)'
           : 'StrataServices: MockIdentifyRepository (no GEMINI_API_KEY)',
     );
     debugPrint(
@@ -108,6 +112,14 @@ class StrataServices {
       throw StateError('Call StrataServices.init() before using repositories.');
     }
     return _identifyRepository!;
+  }
+
+  /// Suggests a footprint outline. Null in demo mode or when none is found.
+  static Future<List<Offset>?> traceFootprint(Uint8List jpeg) async {
+    final repository = _identifyRepository;
+    return repository is SectionedIdentifyRepository
+        ? repository.traceFootprint(jpeg)
+        : null;
   }
 
   static TaxonRepository get taxonRepository {
@@ -179,10 +191,14 @@ class StrataServices {
     TaxonRepository? taxonRepository,
   }) {
     if (hasGeminiApiKey && geminiApiKey.isNotEmpty) {
-      return GeminiIdentifyRepository(
-        vision: GeminiVisionService(apiKey: geminiApiKey),
-        taxonRepository: taxonRepository ?? PbdbTaxonRepository(),
-        catalog: catalog,
+      final vision = GeminiVisionService(apiKey: geminiApiKey);
+      return SectionedIdentifyRepository(
+        fossil: GeminiIdentifyRepository(
+          vision: vision,
+          taxonRepository: taxonRepository ?? PbdbTaxonRepository(),
+          catalog: catalog,
+        ),
+        vision: SectionVision(vision),
       );
     }
     return MockIdentifyRepository();

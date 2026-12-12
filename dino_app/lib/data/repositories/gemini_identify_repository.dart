@@ -1,6 +1,8 @@
 import 'dart:typed_data';
+import 'dart:ui' show Offset;
 
 import '../../models/id_result.dart';
+import '../../models/identify_section.dart';
 import '../../models/pbdb_taxon.dart';
 import '../catalog/id_catalog.dart';
 import '../services/gemini_vision_service.dart';
@@ -11,7 +13,8 @@ import '../services/taxon_fact_mapper.dart';
 import 'identify_repository.dart';
 import 'taxon_repository.dart';
 
-/// Gemini vision + PBDB enrichment, grounded on the merged Identify catalog.
+/// Fossil identifier: Gemini vision + PBDB enrichment, grounded on the merged
+/// Identify catalog. The other sections have their own identifiers.
 class GeminiIdentifyRepository implements IdentifyRepository {
   factory GeminiIdentifyRepository({
     required GeminiVisionService vision,
@@ -47,7 +50,12 @@ class GeminiIdentifyRepository implements IdentifyRepository {
   }
 
   @override
-  Future<IdResult> identify(Uint8List bytes, {String? userNotes}) async {
+  Future<IdResult> identify(
+    Uint8List bytes, {
+    String? userNotes,
+    IdentifySection section = IdentifySection.fossil,
+    List<Offset>? outline,
+  }) async {
     final jpegBytes = _compressor.forVision(bytes);
     final vision = await _vision.identifyPhoto(
       jpegBytes: jpegBytes,
@@ -127,7 +135,7 @@ class GeminiIdentifyRepository implements IdentifyRepository {
     }
 
     // Provisional genera + photo-quality warning (top match still shown).
-    final base = await _buildEnrichedFossilResult(
+    final base = await buildGenusResult(
       vision.candidates,
       assessment: IdentifyAssessment.uncertain,
       matchLabel: 'Potential — provisional best guess',
@@ -141,7 +149,7 @@ class GeminiIdentifyRepository implements IdentifyRepository {
     if (vision.candidates.isEmpty) {
       throw GeminiVisionException('No genera returned from vision model.');
     }
-    return _buildEnrichedFossilResult(
+    return buildGenusResult(
       vision.candidates,
       assessment: IdentifyAssessment.fossil,
       matchLabel: 'Gemini vision · PBDB double-check',
@@ -150,12 +158,17 @@ class GeminiIdentifyRepository implements IdentifyRepository {
     );
   }
 
-  Future<IdResult> _buildEnrichedFossilResult(
+  /// Checks candidate genera against the catalog and PBDB, then ranks them.
+  ///
+  /// [knownTaxa] supplies names for genera the catalog does not have.
+  Future<IdResult> buildGenusResult(
     List<GeminiVisionCandidate> rawCandidates, {
     required IdentifyAssessment assessment,
     required String matchLabel,
     required String? tipOverride,
     required String idPrefix,
+    IdentifySection section = IdentifySection.fossil,
+    Map<String, ({String commonGroup, String family})> knownTaxa = const {},
   }) async {
     final enriched = <_EnrichedCandidate>[];
     for (final raw in rawCandidates.take(3)) {
@@ -235,16 +248,19 @@ class GeminiIdentifyRepository implements IdentifyRepository {
       assessment: assessment,
       reason: tipOverride,
       primaryConfidence: best.adjustedConfidence,
+      section: section,
       candidates: [
         for (var i = 0; i < enriched.length; i++)
           IdCandidate(
             genus: enriched[i].genus,
             commonGroup:
                 enriched[i].catalog?.commonGroup ??
+                knownTaxa[enriched[i].genus]?.commonGroup ??
                 enriched[i].pbdb?.rank ??
                 'Fossil',
             family:
                 enriched[i].catalog?.family ??
+                knownTaxa[enriched[i].genus]?.family ??
                 (enriched[i].pbdb?.attribution ?? 'Unknown'),
             confidence: enriched[i].adjustedConfidence,
             modelConfidence: enriched[i].modelConfidence,

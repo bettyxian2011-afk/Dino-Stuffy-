@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../models/captured_specimen.dart';
+import '../../models/identify_section.dart';
 import '../../theme/strata_theme.dart';
 import '../../widgets/glass_icon_button.dart';
 
@@ -24,6 +25,7 @@ class _IdentifyScreenState extends State<IdentifyScreen>
   final ImagePicker _picker = ImagePicker();
 
   IdentifyMode _mode = IdentifyMode.photo;
+  IdentifySection _section = IdentifySection.fossil;
   bool _flashOn = false;
   bool _busy = false;
   Uint8List? _previewBytes;
@@ -126,8 +128,9 @@ class _IdentifyScreenState extends State<IdentifyScreen>
 
   void _openResult(Uint8List bytes, String? path) {
     context.push(
-      '/id-result',
-      extra: CapturedSpecimen(bytes: bytes, path: path),
+      // A footprint is traced and checked by the user before it is identified.
+      _section == IdentifySection.footprint ? '/trace-footprint' : '/id-result',
+      extra: CapturedSpecimen(bytes: bytes, path: path, section: _section),
     );
   }
 
@@ -177,26 +180,32 @@ class _IdentifyScreenState extends State<IdentifyScreen>
                         icon: Icons.close,
                         onPressed: _busy ? null : () => context.pop(),
                       ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: StrataColors.glass,
-                          borderRadius: BorderRadius.circular(StrataRadii.pill),
-                        ),
-                        child: Text(
-                          'Identify fossil',
-                          style: GoogleFonts.dmSans(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
+                      Expanded(
+                        child: Center(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: StrataColors.glass,
+                              borderRadius: BorderRadius.circular(
+                                StrataRadii.pill,
+                              ),
+                            ),
+                            child: Text(
+                              'Identify ${_section.label.toLowerCase()}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.dmSans(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                      const Spacer(),
                       GlassIconButton(
                         icon: _flashOn
                             ? Icons.flash_on_rounded
@@ -208,24 +217,41 @@ class _IdentifyScreenState extends State<IdentifyScreen>
                     ],
                   ),
                 ),
-                const Spacer(flex: 2),
-                SizedBox(
-                  width: 260,
-                  height: 260,
-                  child: AnimatedBuilder(
-                    animation: _scanController,
-                    builder: (context, child) {
-                      return CustomPaint(
-                        painter: _FocusBracketPainter(
-                          scanProgress: _scanController.value,
+                const SizedBox(height: 14),
+                SectionPicker(
+                  selected: _section,
+                  onChanged: _busy
+                      ? null
+                      : (section) => setState(() => _section = section),
+                ),
+                const SizedBox(height: 12),
+                // Shrinks on short phones so the controls always fit.
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: 260,
+                        maxHeight: 260,
+                      ),
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: AnimatedBuilder(
+                          animation: _scanController,
+                          builder: (context, child) {
+                            return CustomPaint(
+                              painter: _FocusBracketPainter(
+                                scanProgress: _scanController.value,
+                              ),
+                              child: child,
+                            );
+                          },
+                          child: const SizedBox.expand(),
                         ),
-                        child: child,
-                      );
-                    },
-                    child: const SizedBox.expand(),
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
                 _StatusPill(
                   icon: Icons.auto_awesome,
                   iconColor: StrataColors.gold,
@@ -238,15 +264,15 @@ class _IdentifyScreenState extends State<IdentifyScreen>
                 _StatusPill(
                   icon: Icons.edit_outlined,
                   iconColor: Colors.white,
-                  text: 'Tip: include a coin or scale bar for size',
+                  text: _section.tip,
                   textColor: Colors.white,
                 ),
-                const Spacer(),
+                const SizedBox(height: 18),
                 _ModeSelector(
                   mode: _mode,
                   onChanged: _busy ? (_) {} : _onModeChanged,
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 18),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(28, 0, 28, 18),
                   child: Row(
@@ -271,6 +297,81 @@ class _IdentifyScreenState extends State<IdentifyScreen>
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Lets the user say what they are photographing.
+class SectionPicker extends StatelessWidget {
+  const SectionPicker({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final IdentifySection selected;
+  final ValueChanged<IdentifySection>? onChanged;
+
+  static const _icons = {
+    IdentifySection.fossil: Icons.travel_explore_rounded,
+    IdentifySection.rock: Icons.landscape_outlined,
+    IdentifySection.sharkTooth: Icons.change_history_rounded,
+    IdentifySection.footprint: Icons.pets_rounded,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          for (final section in IdentifySection.values)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: _chip(section),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chip(IdentifySection section) {
+    final active = section == selected;
+    final color = active ? StrataColors.ink : Colors.white;
+    return Semantics(
+      button: true,
+      selected: active,
+      child: Material(
+        color: active ? StrataColors.gold : StrataColors.glass,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          onTap: onChanged == null ? null : () => onChanged!(section),
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(_icons[section], color: color, size: 20),
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    section.label,
+                    style: GoogleFonts.dmSans(
+                      color: color,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

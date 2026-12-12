@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../../models/id_result.dart';
+import '../../models/identify_section.dart';
 
 abstract class IdentifyRepository {
   Future<IdResult> getMockResult(String imageId);
@@ -11,7 +12,15 @@ abstract class IdentifyRepository {
   ///
   /// [userNotes] are optional field observations from the user (e.g. grain
   /// size, scale, texture) used to refine a low-confidence result.
-  Future<IdResult> identify(Uint8List bytes, {String? userNotes});
+  ///
+  /// [section] picks which identifier runs. [outline] is the traced footprint
+  /// and is required for [IdentifySection.footprint].
+  Future<IdResult> identify(
+    Uint8List bytes, {
+    String? userNotes,
+    IdentifySection section = IdentifySection.fossil,
+    List<Offset>? outline,
+  });
 }
 
 class MockIdentifyRepository implements IdentifyRepository {
@@ -40,7 +49,31 @@ class MockIdentifyRepository implements IdentifyRepository {
   }
 
   @override
-  Future<IdResult> identify(Uint8List bytes, {String? userNotes}) async {
+  Future<IdResult> identify(
+    Uint8List bytes, {
+    String? userNotes,
+    IdentifySection section = IdentifySection.fossil,
+    List<Offset>? outline,
+  }) async {
+    if (section != IdentifySection.fossil) {
+      // The bundled demo results are all fossils, so showing one here would
+      // be a wrong answer.
+      return IdResult(
+        id: 'demo-${section.name}',
+        specimenImage: 'assets/images/fossil_ammonite.png',
+        confidenceLabel: 'DEMO MODE',
+        matchLabel: '${section.label} identification is off',
+        title: 'Not available',
+        tip:
+            'Demo mode only has sample fossils. Run the app with a Gemini '
+            'API key to identify ${section.noun}.',
+        taxonomy: const [],
+        candidates: const [],
+        facts: const [],
+        assessment: IdentifyAssessment.uncertain,
+        section: section,
+      );
+    }
     // Simulate inference latency; real API replaces this in Iteration 7.
     await Future<void>.delayed(const Duration(milliseconds: 450));
     final data = await _load();

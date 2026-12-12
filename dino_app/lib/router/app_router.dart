@@ -10,6 +10,7 @@ import '../screens/home/account_screen.dart';
 import '../screens/home/recent_matches_screen.dart';
 import '../screens/id_result/id_result_screen.dart';
 import '../screens/id_result/species_profile_screen.dart';
+import '../screens/identify/footprint_trace_screen.dart';
 import '../screens/identify/identify_screen.dart';
 import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/onboarding/sign_in_screen.dart';
@@ -108,6 +109,16 @@ GoRouter createAppRouter({
       GoRoute(
         path: '/identify',
         builder: (context, state) => const IdentifyScreen(),
+      ),
+      GoRoute(
+        path: '/trace-footprint',
+        builder: (context, state) {
+          final captured = state.extra;
+          // A reloaded web page has no photo to trace, so start over.
+          return captured is CapturedSpecimen
+              ? FootprintTraceScreen(captured: captured)
+              : const IdentifyScreen();
+        },
       ),
       GoRoute(
         path: '/id-result',

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dino_app/data/catalog/id_catalog.dart';
-import 'package:dino_app/data/repositories/gemini_identify_repository.dart';
+import 'package:dino_app/data/repositories/section_identifiers.dart';
 import 'package:dino_app/data/repositories/identify_repository.dart';
 import 'package:dino_app/data/strata_services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,7 +52,7 @@ void main() {
         hasGeminiApiKey: true,
         geminiApiKey: 'test-key-not-for-network',
       );
-      expect(repo, isA<GeminiIdentifyRepository>());
+      expect(repo, isA<SectionedIdentifyRepository>());
     });
   });
 }

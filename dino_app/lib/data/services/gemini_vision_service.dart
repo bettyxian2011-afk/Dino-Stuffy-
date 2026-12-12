@@ -8,10 +8,7 @@ import '../../models/id_result.dart';
 import 'rock_lithology.dart';
 
 class GeminiVisionCandidate {
-  const GeminiVisionCandidate({
-    required this.genus,
-    required this.confidence,
-  });
+  const GeminiVisionCandidate({required this.genus, required this.confidence});
 
   final String genus;
   final int confidence;
@@ -40,16 +37,17 @@ class GeminiVisionService {
     required String apiKey,
     String? modelName,
     GoogleAIClient? client,
-  })  : _modelName = modelName ?? StrataConfig.geminiModel,
-        _client = client ??
-            GoogleAIClient(
-              config: GoogleAIConfig.googleAI(
-                authProvider: ApiKeyProvider(apiKey),
-                timeout: const Duration(seconds: 90),
-                retryPolicy: RetryPolicy.defaultPolicy,
-              ),
-            ),
-        _ownsClient = client == null;
+  }) : _modelName = modelName ?? StrataConfig.geminiModel,
+       _client =
+           client ??
+           GoogleAIClient(
+             config: GoogleAIConfig.googleAI(
+               authProvider: ApiKeyProvider(apiKey),
+               timeout: const Duration(seconds: 90),
+               retryPolicy: RetryPolicy.defaultPolicy,
+             ),
+           ),
+       _ownsClient = client == null;
 
   final String _modelName;
   final GoogleAIClient _client;
@@ -62,10 +60,7 @@ class GeminiVisionService {
         'type': 'string',
         'enum': ['fossil', 'may_not_be_fossil', 'uncertain'],
       },
-      'rockType': {
-        'type': 'string',
-        'enum': RockLithology.labels,
-      },
+      'rockType': {'type': 'string', 'enum': RockLithology.labels},
       'reason': {'type': 'string'},
       'confidence': {'type': 'integer'},
       'candidates': {
@@ -107,7 +102,8 @@ $notes
 Weigh these notes together with the image. If notes conflict with the photo, prefer clear visual evidence but lower confidence.
 ''';
 
-    final prompt = '''
+    final prompt =
+        '''
 Assess this photo for fossil identification.
 $notesBlock
 Set assessment to one of:
@@ -134,6 +130,20 @@ Respond with JSON only (no markdown). Examples:
 {"assessment":"uncertain","confidence":40,"reason":"Blurry; need scale and sharper focus.","candidates":[{"genus":"Dactylioceras","confidence":38}]}
 ''';
 
+    final text = await generateJson(
+      prompt: prompt,
+      schema: _responseSchema,
+      images: [(jpegBytes, mimeType)],
+    );
+    return parseResult(text);
+  }
+
+  /// One vision request that answers in JSON matching [schema].
+  Future<String> generateJson({
+    required String prompt,
+    required Map<String, dynamic> schema,
+    required List<(Uint8List bytes, String mimeType)> images,
+  }) async {
     try {
       final response = await _client.models.generateContent(
         model: _modelName,
@@ -141,7 +151,8 @@ Respond with JSON only (no markdown). Examples:
           contents: [
             Content.user([
               Part.text(prompt),
-              Part.bytes(jpegBytes, mimeType),
+              for (final (bytes, mimeType) in images)
+                Part.bytes(bytes, mimeType),
             ]),
           ],
           generationConfig: GenerationConfig(
@@ -152,7 +163,7 @@ Respond with JSON only (no markdown). Examples:
             ),
             maxOutputTokens: 2048,
             responseMimeType: 'application/json',
-            responseSchema: _responseSchema,
+            responseSchema: schema,
           ),
         ),
       );
@@ -163,7 +174,7 @@ Respond with JSON only (no markdown). Examples:
       }
 
       debugPrint('GeminiVision raw text (${text.length} chars): $text');
-      return parseResult(text);
+      return text;
     } on ApiException catch (error) {
       throw GeminiVisionException(
         'Gemini API error ${error.statusCode}: ${error.message}',
@@ -248,7 +259,8 @@ Respond with JSON only (no markdown). Examples:
     final reason = (decoded['reason'] as String?)?.trim();
 
     // Keep candidates for fossil + uncertain; drop for rock-only assessments.
-    final keepCandidates = inferred == IdentifyAssessment.fossil ||
+    final keepCandidates =
+        inferred == IdentifyAssessment.fossil ||
         inferred == IdentifyAssessment.uncertain;
 
     return GeminiVisionResult(
@@ -280,7 +292,9 @@ Respond with JSON only (no markdown). Examples:
     if (start >= 0) {
       return trimmed.substring(start);
     }
-    throw GeminiVisionException('Could not find JSON object in: ${_preview(raw)}');
+    throw GeminiVisionException(
+      'Could not find JSON object in: ${_preview(raw)}',
+    );
   }
 
   /// Best-effort close of truncated `{"candidates":[...` payloads.

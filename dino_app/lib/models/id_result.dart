@@ -1,3 +1,5 @@
+import 'identify_section.dart';
+
 class TaxonFact {
   const TaxonFact({
     required this.icon,
@@ -107,6 +109,9 @@ class IdResult {
     this.rockType,
     this.reason,
     this.primaryConfidence,
+    this.section = IdentifySection.fossil,
+    this.title,
+    this.suggestedSection,
   });
 
   final String id;
@@ -125,6 +130,15 @@ class IdResult {
   final String? reason;
   /// Overall confidence used for “needs more info” gating (0–100).
   final int? primaryConfidence;
+
+  /// Which identifier produced this result.
+  final IdentifySection section;
+
+  /// Headline for results that are not a genus, such as a track-maker group.
+  final String? title;
+
+  /// Where the photo seems to belong when it does not fit [section].
+  final IdentifySection? suggestedSection;
 
   bool get isFossilMatch =>
       assessment == IdentifyAssessment.fossil && candidates.isNotEmpty;

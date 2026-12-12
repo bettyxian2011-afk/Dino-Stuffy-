@@ -1,14 +1,14 @@
-# FossilAI V2: four-section classification
+# FossilAI V2: four separate identifiers
 
-**Status:** proposed 2026-12-12, waiting for approval. Nothing here is implemented.
+**Status:** decisions answered 2026-12-12. The app side and the dataset rules are built on `feat/FossilAI`. No FossilAI model is trained yet, so every section answers with Gemini for now.
 **Branch:** `feat/FossilAI`
 **Builds on:** [FossilAI V1](fossilai-v1-plan.md)
 
-**Goal:** sort every Identify photo into one of four sections (**fossil**, **rock**, **shark tooth**, **footprint**), then give a section-specific answer, or say "not sure".
+**Goal:** the user says what they are photographing (**fossil**, **rock**, **shark tooth** or **footprint**) when the camera opens, and only that section's identifier runs.
 
-## 1. Where V1 really stands
+## 1. Where V1 stood before this work
 
-Checked against the code and data files on 2026-12-12. The 17 existing tests pass.
+Checked against the code and data files on 2026-12-12, before anything below was built. Section 4 has the current state.
 
 ### FossilAI V1 plan
 
@@ -26,7 +26,9 @@ Checked against the code and data files on 2026-12-12. The 17 existing tests pas
 
 All five steps are done. The run covered 200 rows: 165 marked `expert`, **35 still waiting in `review_audit.csv`**.
 
-### Problems to fix before adding sections
+### Problems found
+
+Numbers 5 and 6 are now fixed. The rest still stand.
 
 1. **FossilAI has no rock images.** The six `non_fossil` rows are two pressed plants and four modern brachiopods. Rock works in the *app* today because Gemini picks from nine rock types (`rock_lithology.dart`). It has no training data behind it.
 2. **The accepted rows are unbalanced:** 85 plant, 42 invertebrate, 35 vertebrate, 1 trace, 2 non-fossil. Controls are 1.2% against a 10% gate, and the `other` group is empty.
@@ -65,7 +67,7 @@ The [published study](https://doi.org/10.1017/pab.2025.10084) used *O. megalodon
 
 The [PNAS paper](https://www.pnas.org/doi/10.1073/pnas.2527222122) (Hartmann et al. 2026, CC BY 4.0) is the DinoTracker study. Its [data and app](https://github.com/gregh83/DinoTracker) are on GitHub.
 
-- **The data is outlines, not photos:** black-and-white 100×100 silhouettes. A model trained on them cannot read a phone photo. The authors' own app asks the user to trace the track.
+- **The data is outlines, not photos:** black-and-white 100×100 silhouettes. A model trained on them cannot read a phone photo. The authors' own app asks the user to trace the track, and Strata now makes an editable trace for the same reason.
 - The track table lists 1,974 entries; the image file holds 1,949.
 - Labels: Theropoda 978, Ornithopoda 662, extant bird 117, fossil bird 98, Stegosauria 51, Sauropoda 23, Ankylosauria 20, and 25 bird-like, unresolved or unlabelled.
 - The network learned without labels. Agreement with experts was 80 to 93%.
@@ -80,19 +82,21 @@ Smithsonian Mineral Sciences has about 1,038 records matching our rock types. In
 ## 3. Design
 
 ```
-Photo
-  └─ Section model: fossil | rock | shark_tooth | footprint   (or "not sure")
-        ├─ fossil       → V1 group + morphology → Gemini genus → PBDB
-        ├─ rock         → nine existing rock types (Gemini for now)
-        ├─ shark_tooth  → shark-tooth type → catalog / PBDB facts
-        └─ footprint    → user traces outline → track-maker group
+Camera: the user picks one
+  ├─ Fossil       → fossil identifier      → genus → catalog / PBDB facts
+  ├─ Rock         → rock identifier        → one of nine rock types
+  ├─ Shark tooth  → shark tooth identifier → shark genus → catalog / PBDB facts
+  └─ Footprint    → automatic outline → user edits it → footprint identifier → track-maker group
 ```
 
-One section model runs first. Fossil, shark tooth and footprint then have their own small model. All photo models share one frozen DINOv2 backbone, so adding a section later does not mean retraining the rest.
+- **Nothing guesses the section.** The user's choice decides which identifier runs.
+- **The identifiers are separate.** Each has its own prompt today and can be replaced by its own trained model without touching the others.
+- **A wrong choice is caught, not overruled.** If the photo does not fit, the identifier says so and may suggest another section. That section runs only if the user taps it.
+- **Footprints are identified from the edited outline together with the photo.** The outline is also saved as a 100×100 black-and-white silhouette, the same size as the DinoTracker data, so a trained outline model can take over later.
 
 ### Labels
 
-Add `section` and `subtype` columns. Existing `status`, `group` and `morphology` labels stay valid.
+The dataset has `section` and `subtype` columns. Existing `status`, `group` and `morphology` labels stay valid.
 
 | `section` | Existing labels that go with it | `subtype` |
 |---|---|---|
@@ -105,90 +109,88 @@ Add `section` and `subtype` columns. Existing `status`, `group` and `morphology`
 Shark teeth and footprints are also fossils, so the rules must be fixed:
 
 - **The specific section wins.** A shark tooth is `shark_tooth`, never `fossil`.
-- **Other teeth stay in `fossil`,** including eagle ray plates, *Smilodon* and mosasaur. They are the lookalikes that teach the model the boundary.
+- **Other teeth stay in `fossil`,** including eagle ray plates, *Smilodon* and mosasaur. They are the lookalikes that teach the shark tooth model what to refuse.
 - **Burrows and trails stay in `fossil`.** Only footprints and trackways go to `footprint`.
-- **Pressed plants, modern shells and tools have no section.** They are used to teach "not sure", not labelled as rock.
+- **Pressed plants, modern shells and tools have no section.** They are used to teach each model to refuse, and are not labelled as rock.
 - A jaw with teeth still attached is `fossil`.
 
 Tiger shark and great white become subtypes once each has at least 50 usable teeth.
 
 ## 4. Work plan
 
-### Phase A: close out V1
-1. Commit the existing `fossilai/` work and this plan (no images or keys).
-2. Review the 35 audit rows.
-3. Run script 07 with `--review data/manifests/review_queue_assisted.csv`.
-4. Fix the GBIF licence fallback and re-check the 100 existing GBIF images.
+### Done
 
-**Done when:** `verified.csv` is filled and every image has its own recorded licence.
+**App**
+- Fossil / rock / shark tooth / footprint choice on the camera screen.
+- One identifier per section, all using Gemini for now. Without a Gemini key, the three new sections say they are not available.
+- Footprint trace: automatic outline, then drag a dot to move it, tap to add one, double tap to remove one.
+- "Change section" on the result screen.
 
-### Phase B: add sections to labels and data
-1. Update `labels.yaml`, `labels.py`, the manifest schema and the cheat sheet.
-2. Write a migration that fills `section` for existing rows. Shark teeth are matched by taxon and then checked by a person.
-3. Teach the assisted reviewer the rules above, with a test for each one.
-4. Replace the single coverage gate with one per section.
+**Dataset**
+- Section labels, reviewer rules and a migration for the existing 200 rows.
+- CC BY 4.0 accepted with the credit line stored. NC, ND, SA and unlabelled images are refused.
+- The GBIF licence gap is fixed. All 100 existing GBIF images were re-checked and have their own CC0 licence.
+- One coverage gate per section:
 
-**Done when:** all 200 rows pass the new validation and the tests pass.
+| Section | Accepted | Target |
+|---|---|---|
+| fossil | 162 | 200 |
+| rock | 0 | 200 |
+| shark_tooth | 0 (1 waiting for review) | 200, at least 40 per main type |
+| footprint | 0 | 150 |
 
 ### Phase C: collect and review
+1. Review the 36 rows left in `fossilai/data/manifests/review_queue_sections.csv`.
+2. Run a **50-image pilot each for rock, shark tooth and footprint**, to measure the real yield before collecting in bulk.
 
-| Section | Source | First target |
-|---|---|---|
-| fossil | V1 set plus more bone, coral, bivalve, gastropod | 200 |
-| rock | Smithsonian Mineral Sciences, own photos | 200 |
-| shark_tooth | GBIF and Smithsonian now; SharkAI Drive once UF agrees | 200, at least 40 per main type |
-| footprint | GBIF and Smithsonian photos | 150 |
-| no section | modern shells, plants, tools, blank slabs | 75 |
-
-Extend the licence gate from CC0 to **CC0 and CC BY 4.0**, storing the credit line. Skip NC, ND and unlabelled images.
+| Section | Source |
+|---|---|
+| fossil | V1 set plus more bone, coral, bivalve, gastropod |
+| rock | Smithsonian Mineral Sciences, own photos |
+| shark_tooth | GBIF and Smithsonian now; SharkAI Drive once UF agrees |
+| footprint | GBIF and Smithsonian photos; DinoTracker outlines once the authors agree |
+| no section | modern shells, plants, tools, blank slabs (about 75) |
 
 Hold back a **human-checked test set of about 30 images per section**, with some phone photos. Gemini does not label it.
 
 **Done when:** each section reaches its target and no specimen appears in two splits.
 
-### Phase D: Experiment 001, revised
-1. Train the section model on frozen DINOv2 ViT-S/14 features. The GTX 1660 Ti (6 GB) here should be enough.
-2. Compare the V1 options, flat and hierarchical, with sections included.
-3. Score Gemini alone on the same test set. **If FossilAI does not beat it, we do not ship the section model.**
-4. Report macro F1, per-section recall, a confusion matrix and the "not sure" trade-off.
+### Phase D: one model per section
+Each model is trained, tested and switched on by itself. The photo models share one frozen DINOv2 ViT-S/14 backbone; the GTX 1660 Ti (6 GB) here should be enough.
 
-**Proposed gate:** section macro F1 of at least 0.85, and no section below 0.75 recall.
+1. **Fossil** (Experiment 001): group and morphology, comparing the V1 options.
+2. **Shark tooth:** the subtypes plus "not a shark tooth". Split by specimen, and test on a museum left out of training so that background colour cannot give the answer away.
+3. **Footprint:** our own small outline classifier with four groups. Quadrupeds have only 94 examples, so weight the classes and report each group separately. Always show "likely track-maker", never a species.
+4. **Rock:** the nine rock types, once there are enough photos.
 
-### Phase E: specialist models
-- **Shark tooth:** classify the subtypes. Split by specimen, and test on a museum left out of training so that background colour cannot give the answer away.
-- **Footprint:** train our own small outline classifier with four groups. Quadrupeds have only 94 examples, so weight the classes and report each group separately. Always show it as a "likely track-maker group", never a species.
+**Gate for each section:** it must beat Gemini on that section's human-checked test set. If it does not, that section stays on Gemini. Report macro F1, per-class recall, a confusion matrix and how often it correctly refuses a photo that does not belong.
 
-### Phase F: app
-1. Add `section` and `subtype` to `IdResult`, defaulting to today's behaviour.
-2. Add a `FOSSILAI_ENABLED` flag, off by default. With it off, Identify works exactly as now.
-3. Wrap `GeminiIdentifyRepository`: FossilAI chooses the section and Gemini gets a section-specific prompt.
-4. Add a section label to results, and a "Not right? Change section" control.
-5. Add a trace-the-outline screen for footprints.
-6. The catalog has *Otodus*, *Carcharodon* and *Isurus*, but not *Hemipristis*, *Carcharhinus*, *Carcharias* or any footprint. Those entries need adding, as a separate approved change to the taxa data.
-
-A prompt-only version of the sections could ship before any training, by adding `section` to Gemini's response. It would also supply the baseline for Phase D.
+### Phase E: catalog
+The catalog has *Otodus*, *Carcharodon* and *Isurus*, but not *Hemipristis*, *Carcharhinus*, *Carcharias* or any footprint. Adding them changes the taxa data, so it needs a separate yes.
 
 ## 5. Risks
 
 | Risk | Response |
 |---|---|
+| The user picks the wrong section | The identifier refuses a photo that does not fit and can suggest another section |
+| Automatic footprint traces are rough | The user edits the trace before anything is identified |
 | UF does not grant use of the Drive images | GBIF and Smithsonian still cover megatooth. Snaggletooth is thin, with about 50 GBIF image records, so it may fold into `other_shark` |
 | Model learns museum backgrounds instead of specimens | Mix sources within each section; test on a held-out museum and phone photos |
-| DinoTracker authors do not grant use of the data | Ship footprint recognition without the track-maker group |
-| Too few rock images | Own photos; keep rock types with Gemini |
+| DinoTracker authors do not grant use of the data | The footprint identifier stays on Gemini |
+| Too few rock images | Own photos; keep rock types on Gemini |
 
-## 6. Decisions needed
+## 6. Decisions made (2026-12-12)
 
-1. **Approve the four-section design** and the "specific section wins" rule.
-2. **Allow CC BY 4.0 images with credit?** Recommended. CC0 alone leaves shark teeth thin.
-3. **Contact the two research groups?** Recommended. UF: licence for the Drive photos and early access to the embargoed set. DinoTracker: terms for the silhouettes. Emails would be drafted for you to send.
-4. **Footprint tracing:** accept that naming the track-maker needs the user to trace the outline. Without it, the app can only say "this looks like a footprint".
+1. Sections are separate in the algorithm, and the user's choice at the camera decides which one runs.
+2. CC BY 4.0 images are allowed with credit.
+3. Permission emails to UF and the DinoTracker authors are drafted for the project owner to send.
+4. The app makes the footprint trace and the user can edit it before it is identified.
 
 ## 7. Next steps
 
-1. You: answer the four decisions and review the 35 audit rows.
-2. Phase A, then Phase B.
-3. A 50-image pilot for each of rock, shark tooth and footprint, to measure real yield before collecting in bulk.
+1. Owner: send the two permission emails and review the 36 rows.
+2. Try the camera and the footprint trace on a phone with real photos.
+3. The three 50-image pilots.
 
 ## Not verified
 
