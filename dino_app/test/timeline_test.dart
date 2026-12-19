@@ -95,7 +95,7 @@ void main() {
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
       await tester.pumpAndSettle();
 
-      expect(find.text('Deep Time'), findsOneWidget);
+      expect(find.text('Lost Worlds'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(DeepTimeClock),

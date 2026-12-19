@@ -111,7 +111,7 @@ class HomeScreen extends StatelessWidget {
                     onTap: () => context.go('/map'),
                   ),
                   ToolItem(
-                    label: 'Deep Time',
+                    label: 'Lost Worlds',
                     icon: Icons.history,
                     color: const Color(0xFF7B5EA7),
                     onTap: () => context.go('/timeline'),

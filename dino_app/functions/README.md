@@ -1,4 +1,4 @@
-# Strata IUCN function
+# Deep Time IUCN function
 
 `lookupIucnSpecies` makes an authenticated, on-demand IUCN Red List v4 lookup.
 The IUCN token is a Firebase Secret Manager secret and is never bundled with

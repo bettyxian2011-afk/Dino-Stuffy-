@@ -1,7 +1,7 @@
 import '../../models/id_result.dart';
 import '../../models/pbdb_taxon.dart';
 
-/// Maps Paleobiology Database records into Strata UI facts / taxonomy chips.
+/// Maps Paleobiology Database records into Deep Time UI facts / taxonomy chips.
 class TaxonFactMapper {
   const TaxonFactMapper._();
 

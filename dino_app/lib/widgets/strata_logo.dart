@@ -44,7 +44,7 @@ class StrataLogo extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Text(
-          'Strata',
+          'Deep Time',
           style: GoogleFonts.dmSans(
             color: color,
             fontSize: compact ? 20 : 24,

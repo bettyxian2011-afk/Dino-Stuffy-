@@ -68,7 +68,7 @@ class _PeriodDetailScreenState extends State<PeriodDetailScreen> {
     return Scaffold(
       backgroundColor: StrataColors.cream,
       appBar: AppBar(
-        title: const Text('Deep Time'),
+        title: const Text('Lost Worlds'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => context.pop(),

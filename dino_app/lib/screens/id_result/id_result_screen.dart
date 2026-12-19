@@ -1255,7 +1255,7 @@ class _TimelineCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Deep Time range',
+                  'Lost Worlds range',
                   style: GoogleFonts.dmSans(
                     color: StrataColors.muted,
                     fontSize: 12,

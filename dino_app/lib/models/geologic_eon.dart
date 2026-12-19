@@ -1,4 +1,4 @@
-/// Broad eon spans used by the Deep Time clock before and through the
+/// Broad eon spans used by the Lost Worlds clock before and through the
 /// Phanerozoic periods already represented in the shared catalog.
 class GeologicEon {
   const GeologicEon({

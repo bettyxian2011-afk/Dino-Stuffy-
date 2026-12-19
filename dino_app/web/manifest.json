@@ -1,6 +1,6 @@
 {
-    "name": "dino_app",
-    "short_name": "dino_app",
+    "name": "Deep Time",
+    "short_name": "Deep Time",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

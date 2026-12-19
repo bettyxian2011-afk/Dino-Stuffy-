@@ -2,7 +2,7 @@
   "name": "strata-seed",
   "private": true,
   "type": "module",
-  "description": "Builds and uploads Strata's Firestore seed data (taxa, periods).",
+  "description": "Builds and uploads Deep Time's Firestore seed data (taxa, periods).",
   "scripts": {
     "build": "node build.mjs",
     "apply-ages": "node apply-catalog-ages.mjs",

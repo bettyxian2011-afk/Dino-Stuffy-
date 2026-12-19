@@ -12,7 +12,7 @@ class StrataApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'Strata',
+      title: 'Deep Time',
       debugShowCheckedModeBanner: false,
       theme: StrataTheme.light(),
       scrollBehavior: const StrataScrollBehavior(),

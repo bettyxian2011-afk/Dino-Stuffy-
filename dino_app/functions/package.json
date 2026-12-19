@@ -1,7 +1,7 @@
 {
   "name": "strata-functions",
   "private": true,
-  "description": "Server-side IUCN Red List access for Strata.",
+  "description": "Server-side IUCN Red List access for Deep Time.",
   "engines": {
     "node": "22"
   },

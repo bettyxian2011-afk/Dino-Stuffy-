@@ -1,6 +1,6 @@
 # Iteration 8 — Firestore, Deep Time & Museums
 
-Plan for the next build after [Iteration 7](./iteration-7-identify-roadmap.md). This iteration adds **Cloud Firestore** as Strata’s shared database: account profiles, and a curated fossil-knowledge catalog the Identify algorithms can read. It also replaces the **Deep Time** and **Museums** placeholders with basic, data-backed pages.
+Plan for the next build after [Iteration 7](./iteration-7-identify-roadmap.md). This iteration adds **Cloud Firestore** as Deep Time’s shared database: account profiles, and a curated fossil-knowledge catalog the Identify algorithms can read. It also replaces the **Deep Time** and **Museums** placeholders with basic, data-backed pages.
 
 **Kids Mode** is specified here so the database can hold it later. It continues in the same build-order table, after the v1.0 milestone. See [Kids Mode](#kids-mode-after-accounts).
 

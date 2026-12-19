@@ -1,6 +1,6 @@
 # Iteration 8 v0.3 — Identify reads Firestore (cloud first)
 
-Handoff plan for wiring Strata’s Identify pipeline so fossil knowledge comes from **Cloud Firestore** (`dino-app-90aa2`), not from treating local JSON as the live source of truth.
+Handoff plan for wiring Deep Time’s Identify pipeline so fossil knowledge comes from **Cloud Firestore** (`dino-app-90aa2`), not from treating local JSON as the live source of truth.
 
 See also: [iteration-8-firestore-roadmap.md](./iteration-8-firestore-roadmap.md) (Version 0.3, “How algorithms use `taxa`”).
 

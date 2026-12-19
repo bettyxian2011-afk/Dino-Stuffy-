@@ -1,4 +1,4 @@
-# Strata (`dino_app`)
+# Deep Time (`dino_app`)
 
 Paleontology field companion — Flutter app. See repo docs:
 

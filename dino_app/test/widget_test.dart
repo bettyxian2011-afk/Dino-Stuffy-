@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:dino_app/app.dart';
 import 'package:dino_app/data/strata_services.dart';
+import 'package:dino_app/widgets/strata_logo.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -10,7 +11,7 @@ void main() {
 
   tearDown(StrataServices.resetForTest);
 
-  testWidgets('Onboarding shows Strata branding and Get Started', (
+  testWidgets('Onboarding shows Deep Time branding and Get Started', (
     WidgetTester tester,
   ) async {
     await tester.runAsync(
@@ -19,7 +20,13 @@ void main() {
     await tester.pumpWidget(StrataApp());
     await tester.pump();
 
-    expect(find.text('Strata'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(StrataLogo),
+        matching: find.text('Deep Time'),
+      ),
+      findsOneWidget,
+    );
     expect(find.textContaining('Read the record'), findsOneWidget);
     expect(find.text('Get Started'), findsOneWidget);
   });

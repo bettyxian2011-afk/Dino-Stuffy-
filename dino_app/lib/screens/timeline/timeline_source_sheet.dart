@@ -47,7 +47,7 @@ class TimelineSourceSheet extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Deep Time uses one consensus timeline. ICS supplies the period boundaries; the other sources provide scientific context and cross-checks, not competing clocks.',
+              'Lost Worlds uses one consensus timeline. ICS supplies the period boundaries; the other sources provide scientific context and cross-checks, not competing clocks.',
               style: TextStyle(color: StrataColors.muted, height: 1.4),
             ),
             const SizedBox(height: 12),

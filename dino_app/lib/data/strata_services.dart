@@ -151,7 +151,7 @@ class StrataServices {
     required List<GeologicPeriod> periods,
   }) async {
     // Precedence: id_results.json < bundled taxa.json < Firestore taxa.
-    // One curated age path for Identify, Deep Time, and Kids Mode.
+    // One curated age path for Identify, Lost Worlds, and Kids Mode.
     var catalog = await IdCatalog.load();
     try {
       final assetTaxa = await localKnowledge.taxaForIdentify();

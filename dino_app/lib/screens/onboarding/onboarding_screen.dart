@@ -208,7 +208,7 @@ class _FeatureChips extends StatelessWidget {
         Expanded(
           child: _FeatureChip(
             icon: Icons.history_outlined,
-            label: 'Deep Time',
+            label: 'Lost Worlds',
             onTap: () => context.go('/timeline'),
           ),
         ),

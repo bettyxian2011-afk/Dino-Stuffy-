@@ -136,7 +136,7 @@ class _SignInScreenState extends State<SignInScreen> {
           onPressed: _busy ? null : () => context.pop(),
         ),
         title: Text(
-          'Strata',
+          'Deep Time',
           style: GoogleFonts.libreBaskerville(fontWeight: FontWeight.w700),
         ),
       ),
@@ -162,7 +162,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     const SizedBox(height: 10),
                     Text(
                       _creatingAccount
-                          ? 'Create an account to save your Strata profile.'
+                          ? 'Create an account to save your Deep Time profile.'
                           : 'Sign in to continue exploring the fossil record.',
                       style: GoogleFonts.dmSans(color: StrataColors.brown),
                     ),
@@ -256,7 +256,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       child: Text(
                         _creatingAccount
                             ? 'Already have an account? Sign in'
-                            : 'New to Strata? Create an account',
+                            : 'New to Deep Time? Create an account',
                         style: GoogleFonts.dmSans(color: StrataColors.brown),
                       ),
                     ),

@@ -1,6 +1,6 @@
 # Iteration 7 — Identify & Species Facts Roadmap
 
-Versioned plan to turn Strata’s mock Identify path into a reliable **photo → (ranked fossil match | honest “may not be a fossil” + rock type) → species facts** experience. This expands Iteration 7 from [app-development-plan.md](./app-development-plan.md), prioritizing Identify and species facts first.
+Versioned plan to turn Deep Time’s mock Identify path into a reliable **photo → (ranked fossil match | honest “may not be a fossil” + rock type) → species facts** experience. This expands Iteration 7 from [app-development-plan.md](./app-development-plan.md), prioritizing Identify and species facts first.
 
 **Versions:** 0.1 → 0.2 → … → 1.0  
 Each version adds **one feature**, is **fully tested**, and **builds on** the previous version.
@@ -213,7 +213,7 @@ Replace the stub species profile with live `TaxonRepository.findTaxon` data.
 
 - [x] Expose `TaxonRepository` from `StrataServices`
 - [x] Load name, rank, age range, occurrence count on `SpeciesProfileScreen`
-- [x] Loading / error / empty states matching Strata theme
+- [x] Loading / error / empty states matching Deep Time theme
 - [x] Keep navigation from ID Result **View full profile**
 - [x] Fix `PbdbTaxon.fromJson` for numeric PBDB rank codes
 - [x] Fixture + fake repo profile tests

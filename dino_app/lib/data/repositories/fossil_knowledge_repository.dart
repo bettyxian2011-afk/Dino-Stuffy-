@@ -3,7 +3,7 @@ import '../../models/geologic_period.dart';
 import '../catalog/knowledge_assets.dart';
 import 'period_repository.dart';
 
-/// Shared fossil knowledge (`taxa`) for Identify, Deep Time, and Kids Mode.
+/// Shared fossil knowledge (`taxa`) for Identify, Lost Worlds, and Kids Mode.
 ///
 /// Implementations are **read-only**. Catalog writes happen outside the app.
 abstract class FossilKnowledgeRepository {

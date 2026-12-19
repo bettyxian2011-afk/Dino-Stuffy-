@@ -1,4 +1,4 @@
-/// One of the Big Five Phanerozoic mass extinctions, shown on the Deep Time
+/// One of the Big Five Phanerozoic mass extinctions, shown on the Lost Worlds
 /// clock. Percentages are broad species-loss estimates, not precise counts.
 class MassExtinctionEvent {
   const MassExtinctionEvent({

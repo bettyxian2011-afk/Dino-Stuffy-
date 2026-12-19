@@ -120,7 +120,7 @@ class _AtRiskScreenState extends State<AtRiskScreen> {
                 leading: const Icon(Icons.lock_outline_rounded),
                 title: const Text('Sign in to search'),
                 subtitle: const Text(
-                  'IUCN lookups are available to signed-in Strata accounts.',
+                  'IUCN lookups are available to signed-in Deep Time accounts.',
                 ),
                 trailing: TextButton(
                   onPressed: () => context.push('/sign-in?returnTo=/at-risk'),

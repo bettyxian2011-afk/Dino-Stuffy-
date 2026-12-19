@@ -113,7 +113,7 @@ class PbdbSource {
   };
 }
 
-/// One `taxa/{id}` document: a genus shared by Identify, Deep Time, and
+/// One `taxa/{id}` document: a genus shared by Identify, Lost Worlds, and
 /// Kids Mode. The id is the lowercase genus name.
 class FossilTaxon {
   const FossilTaxon({

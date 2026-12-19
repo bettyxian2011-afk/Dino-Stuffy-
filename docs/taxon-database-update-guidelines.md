@@ -1,4 +1,4 @@
-# Strata taxon database update guidelines
+# Deep Time taxon database update guidelines
 
 These guidelines turn the November 2026 scientific catalog audit into a repeatable update process for taxon facts, geological ranges, period membership, index-fossil labels, and images.
 

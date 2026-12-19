@@ -1,6 +1,6 @@
-# Strata Iterative Screen Development Plan
+# Deep Time Iterative Screen Development Plan
 
-Iterative Flutter plan to build Strata’s five mockup screens (Onboarding → Home shell → Identify → ID Result → Paleo Translate) from static mock UI to wired mock data, then swappable real services—without building Dig Map / Timeline / Museums beyond navigable placeholders in this phase.
+Iterative Flutter plan to build Deep Time’s five mockup screens (Onboarding → Home shell → Identify → ID Result → Paleo Translate) from static mock UI to wired mock data, then swappable real services—without building Dig Map / Timeline / Museums beyond navigable placeholders in this phase.
 
 ## Progress
 
@@ -90,7 +90,7 @@ flowchart LR
 
 ### Iteration 0 — Foundation (½–1 day) — completed
 
-- Replace counter app with `MaterialApp.router`, app title **Strata**
+- Replace counter app with `MaterialApp.router`, app title **Deep Time**
 - Add `[strata_theme.dart](../dino_app/lib/theme/strata_theme.dart)`: colors, radii, text styles (serif headlines / sans body)
 - Add `go_router` routes: `/onboarding`, `/home`, `/identify`, `/id-result`, `/translate`, plus placeholders
 - Register assets folder in `[pubspec.yaml](../dino_app/pubspec.yaml)`; drop in logo + a few fossil placeholder images
@@ -100,7 +100,7 @@ flowchart LR
 
 ### Iteration 1 — Onboarding mock UI — completed
 
-Match mock: full-bleed dino/desert hero, Strata logo lockup, “THE PALEONTOLOGY FIELD COMPANION” badge, serif headline *Read the record of life on Earth.*, feature chips (Identify / Dig Map / Deep Time), **Get Started →**, Sign in link (UI only).
+Match mock: full-bleed dino/desert hero, Deep Time logo lockup, “THE PALEONTOLOGY FIELD COMPANION” badge, serif headline *Read the record of life on Earth.*, feature chips (Identify / Dig Map / Deep Time), **Get Started →**, Sign in link (UI only).
 
 - Static layout; chips navigate to `/identify` or placeholders
 - **Get Started** → `/home` (persist a `shared_preferences` flag `hasOnboarded` in a later tiny follow-up if desired)

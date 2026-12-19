@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Design tokens and ThemeData for Strata.
+/// Design tokens and ThemeData for Deep Time.
 abstract final class StrataColors {
   static const cream = Color(0xFFF7F4EF);
   static const orange = Color(0xFFF2994A);

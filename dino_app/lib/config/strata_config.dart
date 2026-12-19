@@ -1,4 +1,4 @@
-/// Runtime configuration for Strata services.
+/// Runtime configuration for Deep Time services.
 ///
 /// Pass your Gemini API key at build/run time (never commit it):
 /// ```bash

@@ -175,7 +175,7 @@ void main() {
 
       expect(find.text('68–66 Ma'), findsOneWidget);
       expect(find.text('Campanian – Danian'), findsNothing);
-      expect(find.textContaining('Strata catalog'), findsOneWidget);
+      expect(find.textContaining('Deep Time catalog'), findsOneWidget);
     });
   });
 }

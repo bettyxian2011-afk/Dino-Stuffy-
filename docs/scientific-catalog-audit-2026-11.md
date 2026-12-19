@@ -1,4 +1,4 @@
-# Strata scientific catalog audit
+# Deep Time scientific catalog audit
 
 **Audit date:** 2026-11-27  
 **Scope:** current `dino_app/assets/data/taxa.json` (53 taxa), the pinned ICS period table, displayed schedule facts, `iconic` selections, taxonomy paths, identification tips, and populated facts.  

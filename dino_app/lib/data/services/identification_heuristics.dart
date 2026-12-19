@@ -53,7 +53,7 @@ class IdentificationHeuristics {
     if (inPbdb && inLocalCatalog) {
       final count = pbdbOccurrences;
       final occ = count == null ? '' : ' ($count published occurrences)';
-      return 'In the Strata catalog; PBDB also has a record for this name$occ. '
+      return 'In the Deep Time catalog; PBDB also has a record for this name$occ. '
           'Treat PBDB as a double-check, not proof from the photo.';
     }
     if (inPbdb) {
@@ -61,7 +61,7 @@ class IdentificationHeuristics {
           'not proof from the photo.';
     }
     if (inLocalCatalog) {
-      return 'Matches the Strata reference set; PBDB has no record under '
+      return 'Matches the Deep Time reference set; PBDB has no record under '
           'this spelling.';
     }
     return 'Provisional ID — add clearer photos or a scale bar to improve accuracy.';

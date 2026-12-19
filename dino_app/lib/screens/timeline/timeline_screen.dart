@@ -104,7 +104,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
     return Scaffold(
       backgroundColor: StrataColors.cream,
       appBar: AppBar(
-        title: const Text('Deep Time'),
+        title: const Text('Lost Worlds'),
         actions: [
           IconButton(
             tooltip: 'Timeline sources',

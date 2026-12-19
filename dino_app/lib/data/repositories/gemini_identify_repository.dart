@@ -92,7 +92,7 @@ class GeminiIdentifyRepository
         verificationStatus: VerificationStatus.unavailable,
         verificationSummary: 'A text description cannot be visually verified.',
         databaseRoutes: const [
-          'Strata catalog: no candidate name to search.',
+          'Deep Time catalog: no candidate name to search.',
           'PBDB: no candidate name to search.',
           'Visual verification: unavailable without an image.',
         ],
@@ -198,7 +198,7 @@ class GeminiIdentifyRepository
           'No fossil catalog lookup was run for this assessment.',
       imageQuality: vision.imageQuality,
       databaseRoutes: const [
-        'Strata fossil catalog: not queried for this non-fossil assessment.',
+        'Deep Time fossil catalog: not queried for this non-fossil assessment.',
         'Rock, mineral, and modern-life external databases: no adapter configured.',
       ],
     );
@@ -243,7 +243,7 @@ class GeminiIdentifyRepository
         verificationSummary: 'No catalog candidates were available to verify.',
         imageQuality: vision.imageQuality,
         databaseRoutes: const [
-          'Strata local/Firestore catalog: no candidate returned.',
+          'Deep Time local/Firestore catalog: no candidate returned.',
           'External database lookups: not run without a candidate name.',
         ],
       );
@@ -581,8 +581,8 @@ class GeminiIdentifyRepository
     }
     final notes = <String>[
       classifications.any((category) => category.isFossil)
-          ? 'Strata catalog searched (bundled cache; Firestore taxa are included when available).'
-          : 'Strata catalog searched for provisional candidates; specimen class remains uncertain.',
+          ? 'Deep Time catalog searched (bundled cache; Firestore taxa are included when available).'
+          : 'Deep Time catalog searched for provisional candidates; specimen class remains uncertain.',
     ];
     if (candidates.any((candidate) => candidate.pbdbLookupCompleted)) {
       notes.add(

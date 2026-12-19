@@ -131,7 +131,7 @@ void main() {
 
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('New to Strata? Create an account'));
+    await tester.tap(find.text('New to Deep Time? Create an account'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextFormField).at(0), 'Ada@example.com');

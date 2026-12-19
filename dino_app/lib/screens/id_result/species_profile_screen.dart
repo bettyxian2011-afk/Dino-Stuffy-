@@ -463,7 +463,7 @@ class _ProfileBody extends StatelessWidget {
           ),
           child: Text(
             catalog != null
-                ? 'Ages come from the Strata catalog (same data as Deep Time). '
+                ? 'Ages come from the Deep Time catalog (same data as Lost Worlds). '
                     'PBDB is a double-check for occurrences, not proof the photo '
                     'is this taxon.'
                 : 'PBDB record for this name — a double-check and fact source, '

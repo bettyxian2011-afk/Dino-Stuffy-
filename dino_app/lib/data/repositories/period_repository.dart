@@ -31,7 +31,7 @@ class FallbackPeriodRepository implements PeriodRepository {
       final periods = await remote?.getPeriods();
       if (periods != null && periods.isNotEmpty) return periods;
     } catch (_) {
-      // Keep Deep Time available if Firestore is offline or not configured.
+      // Keep Lost Worlds available if Firestore is offline or not configured.
     }
     return local.getPeriods();
   }
