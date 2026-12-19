@@ -70,13 +70,13 @@ def main() -> int:
     args.coverage_json.parent.mkdir(parents=True, exist_ok=True)
     args.coverage_json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
-    print(f"Accepted {len(result['accepted'])} → {args.out_manifest}", flush=True)
+    print(f"Accepted {len(result['accepted'])} -> {args.out_manifest}", flush=True)
     print(f"Rejected {len(result['rejected'])}", flush=True)
     if result["rejected"][:5]:
         for item in result["rejected"][:5]:
             print(f"  reject {item.get('image_id')}: {item.get('reason')} ({item.get('detail')})", flush=True)
         if len(result["rejected"]) > 5:
-            print(f"  … {len(result['rejected']) - 5} more", flush=True)
+            print(f"  ... {len(result['rejected']) - 5} more", flush=True)
     for name, entry in report["sections"].items():
         missing = entry.get("missing_groups")
         print(
