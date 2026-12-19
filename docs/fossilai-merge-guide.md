@@ -1,10 +1,8 @@
-# Prompt: finish FossilAI and merge it into main
+# Guide: finish FossilAI and merge it into main
 
-Paste everything below the line into Claude Code (or Cursor) from the repository root.
+Detailed steps for finishing the FossilAI work and merging it into `main`, written for the student and the AI assistant helping her. The app is being entered in a competition and must upload it by **December 23**, so everything must be working, tested and merged before then.
 
----
-
-You are helping me finish the FossilAI work in this repository and merge it into `main`. I'm entering the app in a competition and must upload it by **December 23**, so everything must be working, tested and merged before then. Work in small steps and show me what you changed after each one. Ask me before anything that can't be undone, such as pushing to `main`, deleting files or changing Firestore.
+**For the AI assistant:** work in small steps and show what you changed after each one. Ask the student before anything that can't be undone, such as pushing to `main`, deleting files or changing Firestore.
 
 ## Where things stand
 
@@ -18,7 +16,7 @@ You are helping me finish the FossilAI work in this repository and merge it into
 
 ## Rules
 
-- Never commit API keys (`fossilai/.env`, any `GEMINI_API_KEY`), image files from `fossilai/data/`, `dino_app/android/build/`, `firebase-debug.log` or `.DS_Store` files. If any of these are already tracked on `main`, tell me and propose removing them from git and adding them to `.gitignore`.
+- Never commit API keys (`fossilai/.env`, any `GEMINI_API_KEY`), image files from `fossilai/data/`, `dino_app/android/build/`, `firebase-debug.log` or `.DS_Store` files. `main` already tracks `firebase-debug.log` and `outputs/.DS_Store`: propose removing them from git and adding them to `.gitignore`.
 - Don't edit `dino_app/assets/data/taxa.json`, `seed/` or Firestore without asking me. Follow `docs/taxon-database-update-guidelines.md` when we do.
 - Do the merge on a new branch, not on `main`.
 
@@ -44,7 +42,7 @@ You are helping me finish the FossilAI work in this repository and merge it into
 
 ## Step 2: test
 
-1. In `dino_app/`, run `dart analyze lib test` and `flutter test`. Fix anything the merge broke. Before the merge, one test failed on both branches: `account_flow_test.dart` "Onboarding sign-up creates a standard users profile". Check whether it still fails, and fix it if that's quick.
+1. In `dino_app/`, run `dart analyze lib test` and `flutter test`. Fix anything the merge broke. Before the merge, one test failed on `feat/FossilAI`: `account_flow_test.dart` "Onboarding sign-up creates a standard users profile". Check whether it still fails, and fix it if that's quick.
 2. In `fossilai/`, run `.\.venv\Scripts\python -m pytest`. 43 tests should pass.
 3. Help me test on a real phone, with `flutter run --dart-define=GEMINI_API_KEY=...`:
    - each of the four sections with a real photo;
