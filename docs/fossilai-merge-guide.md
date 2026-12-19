@@ -1,6 +1,6 @@
 # Guide: finish FossilAI and merge it into main
 
-Detailed steps for finishing the FossilAI work and merging it into `main`, written for the student and the AI assistant helping her. The app is being entered in a competition and must upload it by **December 23**, so everything must be working, tested and merged before then.
+Detailed steps for finishing the FossilAI work and merging it into `main`, written for the student and the AI assistant helping her. "I" and "me" below mean the student. The app must be uploaded to a competition by **December 23**, so everything must be working, tested and merged before then.
 
 **For the AI assistant:** work in small steps and show what you changed after each one. Ask the student before anything that can't be undone, such as pushing to `main`, deleting files or changing Firestore.
 
