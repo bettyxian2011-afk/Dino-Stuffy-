@@ -1,3 +1,5 @@
+import 'identify_evidence.dart';
+
 class TaxonFact {
   const TaxonFact({
     required this.icon,
@@ -18,10 +20,10 @@ class TaxonFact {
   }
 
   Map<String, dynamic> toJson() => {
-        'icon': icon,
-        'value': value,
-        'label': label,
-      };
+    'icon': icon,
+    'value': value,
+    'label': label,
+  };
 }
 
 class IdCandidate {
@@ -33,17 +35,31 @@ class IdCandidate {
     required this.thumbnail,
     required this.isBestMatch,
     this.modelConfidence,
+    this.supportedRank = 'unassessed',
+    this.supportedName,
+    this.supportingEvidence = const [],
+    this.contradictions = const [],
+    this.unknownEvidence = const [],
+    this.citations = const [],
   });
 
   final String genus;
   final String commonGroup;
   final String family;
+
   /// Heuristic-adjusted confidence shown in the UI.
   final int confidence;
   final String thumbnail;
   final bool isBestMatch;
+
   /// Raw model score before PBDB/catalog adjustments.
   final int? modelConfidence;
+  final String supportedRank;
+  final String? supportedName;
+  final List<String> supportingEvidence;
+  final List<String> contradictions;
+  final List<String> unknownEvidence;
+  final List<IdentifyCitation> citations;
 
   String get classificationLabel => '$commonGroup · Family $family';
 
@@ -55,6 +71,25 @@ class IdCandidate {
       confidence: json['confidence'] as int,
       thumbnail: json['thumbnail'] as String,
       isBestMatch: json['isBestMatch'] as bool? ?? false,
+      supportedRank: json['supportedRank'] as String? ?? 'unassessed',
+      supportedName: json['supportedName'] as String?,
+      supportingEvidence:
+          (json['supportingEvidence'] as List<dynamic>? ?? const [])
+              .cast<String>(),
+      contradictions: (json['contradictions'] as List<dynamic>? ?? const [])
+          .cast<String>(),
+      unknownEvidence: (json['unknownEvidence'] as List<dynamic>? ?? const [])
+          .cast<String>(),
+      citations: (json['citations'] as List<dynamic>? ?? const [])
+          .map((item) {
+            final map = item as Map<String, dynamic>;
+            return IdentifyCitation(
+              source: map['source'] as String,
+              url: map['url'] as String,
+              recordId: map['recordId'] as String?,
+            );
+          })
+          .toList(growable: false),
     );
   }
 }
@@ -84,10 +119,10 @@ enum IdentifyAssessment {
   }
 
   String get wireValue => switch (this) {
-        IdentifyAssessment.fossil => 'fossil',
-        IdentifyAssessment.mayNotBeFossil => 'may_not_be_fossil',
-        IdentifyAssessment.uncertain => 'uncertain',
-      };
+    IdentifyAssessment.fossil => 'fossil',
+    IdentifyAssessment.mayNotBeFossil => 'may_not_be_fossil',
+    IdentifyAssessment.uncertain => 'uncertain',
+  };
 }
 
 class IdResult {
@@ -107,6 +142,11 @@ class IdResult {
     this.rockType,
     this.reason,
     this.primaryConfidence,
+    this.preliminaryClassifications = const [],
+    this.verificationStatus = VerificationStatus.unavailable,
+    this.verificationSummary = 'Independent verification unavailable.',
+    this.imageQuality,
+    this.databaseRoutes = const [],
   });
 
   final String id;
@@ -123,14 +163,19 @@ class IdResult {
   final IdentifyAssessment assessment;
   final String? rockType;
   final String? reason;
+
   /// Overall confidence used for “needs more info” gating (0–100).
   final int? primaryConfidence;
+  final List<SpecimenClass> preliminaryClassifications;
+  final VerificationStatus verificationStatus;
+  final String verificationSummary;
+  final int? imageQuality;
+  final List<String> databaseRoutes;
 
   bool get isFossilMatch =>
       assessment == IdentifyAssessment.fossil && candidates.isNotEmpty;
 
-  bool get isRockAssessment =>
-      assessment == IdentifyAssessment.mayNotBeFossil;
+  bool get isRockAssessment => assessment == IdentifyAssessment.mayNotBeFossil;
 
   bool get isUncertain => assessment == IdentifyAssessment.uncertain;
 
@@ -141,14 +186,28 @@ class IdResult {
   /// or displayed confidence is under 60%.
   bool get needsMoreInfo {
     if (isRockAssessment || isUncertain) return true;
-    final score = primaryConfidence ??
+    if (verificationStatus == VerificationStatus.mixed ||
+        verificationStatus == VerificationStatus.inconclusive ||
+        verificationStatus == VerificationStatus.unavailable ||
+        candidates.any((candidate) => candidate.contradictions.isNotEmpty) ||
+        (candidates.isNotEmpty &&
+            candidateRankNeedsMoreContext(bestMatch.supportedRank))) {
+      return true;
+    }
+    final score =
+        primaryConfidence ??
         (candidates.isNotEmpty ? bestMatch.confidence : null);
     if (score == null) return false;
     return score < 60;
   }
 
-  IdCandidate get bestMatch =>
-      candidates.firstWhere((c) => c.isBestMatch, orElse: () => candidates.first);
+  static bool candidateRankNeedsMoreContext(String rank) =>
+      rank != 'genus' && rank != 'species' && rank != 'unassessed';
+
+  IdCandidate get bestMatch => candidates.firstWhere(
+    (c) => c.isBestMatch,
+    orElse: () => candidates.first,
+  );
 
   List<IdCandidate> get alternatives =>
       candidates.where((c) => !c.isBestMatch).toList();
@@ -171,6 +230,22 @@ class IdResult {
       rockType: json['rockType'] as String?,
       reason: json['reason'] as String?,
       primaryConfidence: json['primaryConfidence'] as int?,
+      preliminaryClassifications:
+          (json['preliminaryClassifications'] as List<dynamic>? ?? const [])
+              .cast<String>()
+              .map(SpecimenClass.fromWire)
+              .whereType<SpecimenClass>()
+              .toList(growable: false),
+      verificationStatus: VerificationStatus.values.firstWhere(
+        (status) => status.name == json['verificationStatus'],
+        orElse: () => VerificationStatus.unavailable,
+      ),
+      verificationSummary:
+          json['verificationSummary'] as String? ??
+          'Independent verification unavailable.',
+      imageQuality: json['imageQuality'] as int?,
+      databaseRoutes: (json['databaseRoutes'] as List<dynamic>? ?? const [])
+          .cast<String>(),
     );
   }
 }

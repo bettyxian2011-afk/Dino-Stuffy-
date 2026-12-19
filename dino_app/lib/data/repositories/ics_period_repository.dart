@@ -178,10 +178,15 @@ class IcsPeriodRepository implements PeriodRepository {
 /// Overlays ICS period boundaries and colors on curated Firestore/asset data.
 /// Firestore and bundled data continue to provide app copy and PBDB mappings.
 class IcsOverlayPeriodRepository implements PeriodRepository {
-  IcsOverlayPeriodRepository({required this.base, required this.ics});
+  IcsOverlayPeriodRepository({
+    required this.base,
+    required this.ics,
+    this.canonicalFallback,
+  });
 
   final PeriodRepository base;
   final PeriodRepository ics;
+  final PeriodRepository? canonicalFallback;
 
   @override
   Future<List<GeologicPeriod>> getPeriods() async {
@@ -190,9 +195,12 @@ class IcsOverlayPeriodRepository implements PeriodRepository {
     }, onError: (Object _, StackTrace _) => null);
     final curated = await base.getPeriods();
     final official = await icsFuture;
-    if (official == null || official.isEmpty) return curated;
+    final canonical = official != null && official.isNotEmpty
+        ? official
+        : await canonicalFallback?.getPeriods();
+    if (canonical == null || canonical.isEmpty) return curated;
 
-    final byId = {for (final period in official) period.id: period};
+    final byId = {for (final period in canonical) period.id: period};
     final merged = curated
         .map((period) {
           final canonical = byId[period.id];

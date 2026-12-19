@@ -8,9 +8,14 @@ import '../../models/user_profile.dart';
 import '../../theme/strata_theme.dart';
 
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key, this.accountRepository});
+  const SignInScreen({
+    super.key,
+    this.accountRepository,
+    this.successRoute = '/home',
+  });
 
   final AccountRepository? accountRepository;
+  final String successRoute;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -58,7 +63,7 @@ class _SignInScreenState extends State<SignInScreen> {
         final name = await _askForDisplayName(email);
         await _accounts.updateDisplayName(name);
       }
-      if (mounted) context.go('/home');
+      if (mounted) context.go(widget.successRoute);
     } catch (error) {
       if (mounted) setState(() => _error = _friendlyError(error));
     } finally {

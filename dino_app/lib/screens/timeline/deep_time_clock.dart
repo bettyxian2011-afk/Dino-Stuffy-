@@ -8,17 +8,104 @@ import '../../models/mass_extinction_event.dart';
 import '../../theme/strata_theme.dart';
 
 const _clockSweep = math.pi * 2 * .985;
+const _recentPeriodsSweep = math.pi / 18; // 10° shared proportionally.
+const _neogeneClockColor = Color(0xFFFFEB00);
+const _quaternaryClockColor = Color(0xFFFFFF99);
+
+class _RecentClockScale {
+  const _RecentClockScale({
+    required this.neogeneStartMa,
+    required this.quaternaryStartMa,
+    required this.youngestMa,
+    required this.recentSweep,
+    required this.neogeneSweep,
+    required this.quaternarySweep,
+  });
+
+  final double neogeneStartMa;
+  final double quaternaryStartMa;
+  final double youngestMa;
+  final double recentSweep;
+  final double neogeneSweep;
+  final double quaternarySweep;
+}
+
+_RecentClockScale? _recentClockScale(
+  List<GeologicPeriod> periods, {
+  required double oldestMa,
+  required double youngestMa,
+}) {
+  GeologicPeriod? find(String id) {
+    for (final period in periods) {
+      if (period.id == id) return period;
+    }
+    return null;
+  }
+
+  final neogene = find('neogene');
+  final quaternary = find('quaternary');
+  if (neogene == null || quaternary == null) return null;
+
+  final recentSpan = neogene.startMa - youngestMa;
+  final totalSpan = oldestMa - youngestMa;
+  if (recentSpan <= 0 || totalSpan <= recentSpan) return null;
+  if ((neogene.endMa - quaternary.startMa).abs() > .01 ||
+      (quaternary.endMa - youngestMa).abs() > .01) {
+    return null;
+  }
+
+  final recentSweep = _recentPeriodsSweep;
+  final neogeneSweep =
+      recentSweep * (neogene.startMa - neogene.endMa) / recentSpan;
+  final quaternarySweep =
+      recentSweep * (quaternary.startMa - quaternary.endMa) / recentSpan;
+  return _RecentClockScale(
+    neogeneStartMa: neogene.startMa,
+    quaternaryStartMa: quaternary.startMa,
+    youngestMa: youngestMa,
+    recentSweep: recentSweep,
+    neogeneSweep: neogeneSweep,
+    quaternarySweep: quaternarySweep,
+  );
+}
 
 /// Clockwise angle from 12 o'clock for an age on the full Earth-history dial.
 double deepTimeClockProgressAngleForAge(
   double ageMa, {
   required double oldestMa,
   required double youngestMa,
+  required List<GeologicPeriod> periods,
 }) {
   final span = oldestMa - youngestMa;
   if (span <= 0) return 0;
-  final fraction = ((oldestMa - ageMa) / span).clamp(0.0, 1.0);
-  return fraction * _clockSweep;
+  final clampedAge = ageMa.clamp(youngestMa, oldestMa).toDouble();
+  final scale = _recentClockScale(
+    periods,
+    oldestMa: oldestMa,
+    youngestMa: youngestMa,
+  );
+  if (scale == null) {
+    return (oldestMa - clampedAge) / span * _clockSweep;
+  }
+  final recentStartAngle = _clockSweep - scale.recentSweep;
+  final quaternaryStartAngle = recentStartAngle + scale.neogeneSweep;
+
+  if (clampedAge >= scale.neogeneStartMa) {
+    final olderSpan = oldestMa - scale.neogeneStartMa;
+    if (olderSpan <= 0) return 0;
+    final olderProgress = (oldestMa - clampedAge) / olderSpan;
+    return olderProgress * recentStartAngle;
+  }
+  if (clampedAge >= scale.quaternaryStartMa) {
+    final progress =
+        (scale.neogeneStartMa - clampedAge) /
+        (scale.neogeneStartMa - scale.quaternaryStartMa);
+    return recentStartAngle + progress * scale.neogeneSweep;
+  }
+  final quaternaryProgress =
+      (scale.quaternaryStartMa - clampedAge) /
+      (scale.quaternaryStartMa - scale.youngestMa);
+  return quaternaryStartAngle + quaternaryProgress * scale.quaternarySweep;
 }
 
 /// Inverse of [deepTimeClockProgressAngleForAge]. Angles are clockwise from
@@ -27,9 +114,33 @@ double deepTimeClockAgeAtProgressAngle(
   double angle, {
   required double oldestMa,
   required double youngestMa,
+  required List<GeologicPeriod> periods,
 }) {
-  final fraction = (angle / _clockSweep).clamp(0.0, 1.0);
-  return oldestMa - fraction * (oldestMa - youngestMa);
+  final clampedAngle = angle.clamp(0.0, _clockSweep).toDouble();
+  final span = oldestMa - youngestMa;
+  if (span <= 0) return youngestMa;
+  final scale = _recentClockScale(
+    periods,
+    oldestMa: oldestMa,
+    youngestMa: youngestMa,
+  );
+  if (scale == null) return oldestMa - clampedAngle / _clockSweep * span;
+  final recentStartAngle = _clockSweep - scale.recentSweep;
+  final quaternaryStartAngle = recentStartAngle + scale.neogeneSweep;
+
+  if (clampedAngle <= recentStartAngle) {
+    final olderProgress = clampedAngle / recentStartAngle;
+    return oldestMa - olderProgress * (oldestMa - scale.neogeneStartMa);
+  }
+  if (clampedAngle <= quaternaryStartAngle) {
+    final progress = (clampedAngle - recentStartAngle) / scale.neogeneSweep;
+    return scale.neogeneStartMa -
+        progress * (scale.neogeneStartMa - scale.quaternaryStartMa);
+  }
+  final progress =
+      (clampedAngle - quaternaryStartAngle) / scale.quaternarySweep;
+  return scale.quaternaryStartMa -
+      progress * (scale.quaternaryStartMa - scale.youngestMa);
 }
 
 /// A proportional Earth-history clock. Earth forms at 12 o'clock and time
@@ -72,6 +183,7 @@ class DeepTimeClock extends StatelessWidget {
       angle,
       oldestMa: _oldestMa,
       youngestMa: _youngestMa,
+      periods: periods,
     );
   }
 
@@ -86,6 +198,7 @@ class DeepTimeClock extends StatelessWidget {
             event.markerMa,
             oldestMa: _oldestMa,
             youngestMa: _youngestMa,
+            periods: periods,
           );
       final marker = center + Offset(math.cos(angle), math.sin(angle)) * radius;
       if ((marker - offset).distance <= 22) return event;
@@ -235,6 +348,7 @@ class _DeepTimeClockPainter extends CustomPainter {
             eon.startMa,
             oldestMa: oldestMa,
             youngestMa: youngestMa,
+            periods: periods,
           );
       final endAngle =
           -math.pi / 2 +
@@ -242,6 +356,7 @@ class _DeepTimeClockPainter extends CustomPainter {
             eon.endMa,
             oldestMa: oldestMa,
             youngestMa: youngestMa,
+            periods: periods,
           );
       final sweep = endAngle - startAngle;
       canvas.drawArc(
@@ -257,19 +372,23 @@ class _DeepTimeClockPainter extends CustomPainter {
       );
     }
     for (final period in periods) {
-      final startAngle =
-          -math.pi / 2 +
-          deepTimeClockProgressAngleForAge(
-            period.startMa,
-            oldestMa: oldestMa,
-            youngestMa: youngestMa,
-          );
       final endAngle =
           -math.pi / 2 +
           deepTimeClockProgressAngleForAge(
             period.endMa,
             oldestMa: oldestMa,
             youngestMa: youngestMa,
+            periods: periods,
+          );
+      final isNeogene = period.id == 'neogene';
+      final isQuaternary = period.id == 'quaternary';
+      final startAngle =
+          -math.pi / 2 +
+          deepTimeClockProgressAngleForAge(
+            period.startMa,
+            oldestMa: oldestMa,
+            youngestMa: youngestMa,
+            periods: periods,
           );
       final sweep = endAngle - startAngle;
       canvas.drawArc(
@@ -278,7 +397,11 @@ class _DeepTimeClockPainter extends CustomPainter {
         sweep,
         false,
         Paint()
-          ..color = _periodColor(period)
+          ..color = isQuaternary
+              ? _quaternaryClockColor
+              : isNeogene
+              ? _neogeneClockColor
+              : _periodColor(period)
           ..style = PaintingStyle.stroke
           ..strokeWidth = bandWidth
           ..strokeCap = StrokeCap.butt,
@@ -308,6 +431,7 @@ class _DeepTimeClockPainter extends CustomPainter {
             event.markerMa,
             oldestMa: oldestMa,
             youngestMa: youngestMa,
+            periods: periods,
           );
       final point =
           center + Offset(math.cos(angle), math.sin(angle)) * radius * .93;
@@ -337,6 +461,7 @@ class _DeepTimeClockPainter extends CustomPainter {
           selectedMa,
           oldestMa: oldestMa,
           youngestMa: youngestMa,
+          periods: periods,
         );
     final handEnd =
         center +

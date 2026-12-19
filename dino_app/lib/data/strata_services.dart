@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../config/strata_config.dart';
 import '../models/fossil_taxon.dart';
+import '../models/geologic_period.dart';
 import 'catalog/id_catalog.dart';
 import 'repositories/account_repository.dart';
 import 'repositories/fossil_knowledge_repository.dart';
@@ -14,6 +15,7 @@ import 'repositories/identify_repository.dart';
 import 'repositories/taxon_repository.dart';
 import 'services/firebase_bootstrap.dart';
 import 'services/gemini_vision_service.dart';
+import 'services/candidate_verifier.dart';
 
 /// Shared repositories initialized once at app startup.
 class StrataServices {
@@ -52,21 +54,6 @@ class StrataServices {
         (_firebaseReady && FirebaseBootstrap.isAppReady
             ? FirebaseAccountRepository()
             : const GuestAccountRepository());
-    final localKnowledge = AssetFossilKnowledgeRepository();
-    FirestoreFossilKnowledgeRepository? firestoreKnowledge;
-    if (_firebaseReady && FirebaseBootstrap.isAppReady) {
-      try {
-        firestoreKnowledge = FirestoreFossilKnowledgeRepository();
-      } catch (e) {
-        debugPrint('StrataServices: Firestore knowledge skipped ($e)');
-      }
-    }
-    _knowledgeRepository ??=
-        knowledgeRepository ??
-        FallbackFossilKnowledgeRepository(
-          local: localKnowledge,
-          remote: firestoreKnowledge,
-        );
     final curatedPeriods = FallbackPeriodRepository(
       local: AssetPeriodRepository(),
       remote: _firebaseReady && FirebaseBootstrap.isAppReady
@@ -78,11 +65,32 @@ class StrataServices {
         IcsOverlayPeriodRepository(
           base: curatedPeriods,
           ics: IcsPeriodRepository(),
+          canonicalFallback: AssetPeriodRepository(),
+        );
+
+    final localKnowledge = AssetFossilKnowledgeRepository();
+    FirestoreFossilKnowledgeRepository? firestoreKnowledge;
+    if (_firebaseReady && FirebaseBootstrap.isAppReady) {
+      try {
+        firestoreKnowledge = FirestoreFossilKnowledgeRepository();
+      } catch (e) {
+        debugPrint('StrataServices: Firestore knowledge skipped ($e)');
+      }
+    }
+    _knowledgeRepository ??=
+        knowledgeRepository ??
+        PeriodAwareFossilKnowledgeRepository(
+          source: FallbackFossilKnowledgeRepository(
+            local: localKnowledge,
+            remote: firestoreKnowledge,
+          ),
+          periodRepository: _periodRepository!,
         );
     _catalog ??= await _loadIdentifyCatalog(
       localKnowledge: localKnowledge,
       identifyCloudTaxa: identifyCloudTaxa,
       firestoreKnowledge: firestoreKnowledge,
+      periods: await AssetPeriodRepository().getPeriods(),
     );
     _taxonRepository ??= PbdbTaxonRepository();
     _identifyRepository ??= buildIdentifyRepository(
@@ -140,6 +148,7 @@ class StrataServices {
     required AssetFossilKnowledgeRepository localKnowledge,
     Future<List<FossilTaxon>> Function()? identifyCloudTaxa,
     FirestoreFossilKnowledgeRepository? firestoreKnowledge,
+    required List<GeologicPeriod> periods,
   }) async {
     // Precedence: id_results.json < bundled taxa.json < Firestore taxa.
     // One curated age path for Identify, Deep Time, and Kids Mode.
@@ -147,7 +156,11 @@ class StrataServices {
     try {
       final assetTaxa = await localKnowledge.taxaForIdentify();
       if (assetTaxa.isNotEmpty) {
-        catalog = catalog.mergedWith(assetTaxa);
+        catalog = catalog.mergedWith(
+          assetTaxa
+              .map((taxon) => taxon.withDerivedPeriodData(periods))
+              .toList(growable: false),
+        );
         debugPrint(
           'StrataServices: Identify catalog merged ${assetTaxa.length} asset taxa',
         );
@@ -158,7 +171,9 @@ class StrataServices {
     final loadCloud = identifyCloudTaxa ?? firestoreKnowledge?.taxaForIdentify;
     if (loadCloud == null) return catalog;
     try {
-      final cloud = await loadCloud();
+      final cloud = (await loadCloud())
+          .map((taxon) => taxon.withDerivedPeriodData(periods))
+          .toList(growable: false);
       if (cloud.isEmpty) return catalog;
       debugPrint(
         'StrataServices: Identify catalog merged ${cloud.length} cloud taxa',
@@ -179,10 +194,12 @@ class StrataServices {
     TaxonRepository? taxonRepository,
   }) {
     if (hasGeminiApiKey && geminiApiKey.isNotEmpty) {
+      final vision = GeminiVisionService(apiKey: geminiApiKey);
       return GeminiIdentifyRepository(
-        vision: GeminiVisionService(apiKey: geminiApiKey),
+        vision: vision,
         taxonRepository: taxonRepository ?? PbdbTaxonRepository(),
         catalog: catalog,
+        verifier: GeminiCandidateVerifier(vision),
       );
     }
     return MockIdentifyRepository();

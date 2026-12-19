@@ -46,6 +46,9 @@ class _Knowledge implements FossilKnowledgeRepository {
   );
 
   @override
+  Future<List<FossilTaxon>> allTaxa() async => const [animal];
+
+  @override
   Future<FossilTaxon?> getTaxon(String id) async =>
       id == animal.id ? animal : null;
   @override
@@ -138,12 +141,14 @@ void main() {
     final oldestMa = GeologicEon.hadean.startMa;
     final radius = math.min(clockRect.width, clockRect.height) * .72 / 2;
 
-    for (final period in periods!) {
+    final catalogPeriods = periods!;
+    for (final period in catalogPeriods) {
       final age = (period.startMa + period.endMa) / 2;
       final progressAngle = deepTimeClockProgressAngleForAge(
         age,
         oldestMa: oldestMa,
         youngestMa: 0,
+        periods: catalogPeriods,
       );
       final angle = -math.pi / 2 + progressAngle;
       final point =
@@ -157,6 +162,61 @@ void main() {
         reason: '${period.name} arc should select ${period.name}',
       );
     }
+
+    final neogene = catalogPeriods.singleWhere(
+      (period) => period.id == 'neogene',
+    );
+    final quaternary = catalogPeriods.singleWhere(
+      (period) => period.id == 'quaternary',
+    );
+    final neogeneSweep =
+        deepTimeClockProgressAngleForAge(
+          neogene.endMa,
+          oldestMa: oldestMa,
+          youngestMa: 0,
+          periods: catalogPeriods,
+        ) -
+        deepTimeClockProgressAngleForAge(
+          neogene.startMa,
+          oldestMa: oldestMa,
+          youngestMa: 0,
+          periods: catalogPeriods,
+        );
+    final quaternarySweep =
+        deepTimeClockProgressAngleForAge(
+          quaternary.endMa,
+          oldestMa: oldestMa,
+          youngestMa: 0,
+          periods: catalogPeriods,
+        ) -
+        deepTimeClockProgressAngleForAge(
+          quaternary.startMa,
+          oldestMa: oldestMa,
+          youngestMa: 0,
+          periods: catalogPeriods,
+        );
+    expect(
+      neogeneSweep / quaternarySweep,
+      closeTo(
+        (neogene.startMa - neogene.endMa) /
+            (quaternary.startMa - quaternary.endMa),
+        1e-8,
+      ),
+    );
+    final neogeneStartAngle = deepTimeClockProgressAngleForAge(
+      neogene.startMa,
+      oldestMa: oldestMa,
+      youngestMa: 0,
+      periods: catalogPeriods,
+    );
+    final presentAngle = deepTimeClockProgressAngleForAge(
+      0,
+      oldestMa: oldestMa,
+      youngestMa: 0,
+      periods: catalogPeriods,
+    );
+    expect(presentAngle - neogeneStartAngle, closeTo(math.pi / 18, 1e-8));
+    expect(presentAngle, closeTo(2 * math.pi * .985, 1e-8));
   });
 
   testWidgets('clock hand and age selection use the same angular scale', (
@@ -190,6 +250,7 @@ void main() {
           selectedMa,
           oldestMa: GeologicEon.hadean.startMa,
           youngestMa: 0,
+          periods: periods!,
         );
     final handTip =
         clockRect.center +

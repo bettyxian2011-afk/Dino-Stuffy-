@@ -131,6 +131,41 @@ class _IdentifyScreenState extends State<IdentifyScreen>
     );
   }
 
+  Future<void> _describeSpecimen() async {
+    final controller = TextEditingController();
+    final description = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Describe the specimen'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 3,
+          maxLines: 6,
+          decoration: const InputDecoration(
+            hintText: 'Shape, texture, visible features, approximate size, and location if known',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final text = controller.text.trim();
+              if (text.isNotEmpty) Navigator.pop(dialogContext, text);
+            },
+            child: const Text('Continue'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (!mounted || description == null) return;
+    context.push('/id-result', extra: SpecimenDescriptionRequest(description));
+  }
+
   void _onModeChanged(IdentifyMode mode) {
     setState(() => _mode = mode);
     if (mode == IdentifyMode.library) {
@@ -230,7 +265,7 @@ class _IdentifyScreenState extends State<IdentifyScreen>
                   icon: Icons.auto_awesome,
                   iconColor: StrataColors.gold,
                   text: _previewBytes == null
-                      ? 'Specimen detected · centering...'
+                      ? 'Choose a specimen photo or describe it'
                       : 'Photo ready · tap shutter to identify',
                   textColor: StrataColors.gold,
                 ),
@@ -240,6 +275,17 @@ class _IdentifyScreenState extends State<IdentifyScreen>
                   iconColor: Colors.white,
                   text: 'Tip: include a coin or scale bar for size',
                   textColor: Colors.white,
+                ),
+                TextButton.icon(
+                  onPressed: _busy ? null : _describeSpecimen,
+                  icon: const Icon(
+                    Icons.edit_note_rounded,
+                    color: Colors.white70,
+                  ),
+                  label: Text(
+                    'Describe instead',
+                    style: GoogleFonts.dmSans(color: Colors.white70),
+                  ),
                 ),
                 const Spacer(),
                 _ModeSelector(

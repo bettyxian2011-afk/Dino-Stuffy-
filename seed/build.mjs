@@ -347,12 +347,21 @@ async function buildTaxa(periods, report) {
       `taxa/single.json?name=${encodeURIComponent(genus)}&show=app,attr,class`,
       `taxon-${id}`,
     );
-    if (!record) {
-      console.log('not in PBDB');
-      report.push(`taxa/${id}: not found in PBDB`);
+    const hasCuratedAge = hand.ageStartMa != null && hand.ageEndMa != null;
+    const hasCuratedIdentity = Boolean(
+      hand.commonGroup && hand.family && hand.taxonomy && hand.realm,
+    );
+    if (!record && !(hasCuratedAge && hasCuratedIdentity)) {
+      console.log('not in PBDB; insufficient curated data');
+      report.push(`taxa/${id}: not found in PBDB and missing a full curated record`);
       continue;
     }
-    if (record.nam !== genus) report.push(`taxa/${id}: PBDB returned ${record.nam}`);
+    if (!record) {
+      console.log('not in PBDB; using fully curated record');
+      report.push(`taxa/${id}: no PBDB record; used curated age and identity`);
+    } else if (record.nam !== genus) {
+      report.push(`taxa/${id}: PBDB returned ${record.nam}`);
+    }
 
     const isBestMatch = fromCatalog?.candidate.isBestMatch ?? false;
     const ranges = await computeAgeRanges(genus, formationCache, report);
@@ -375,13 +384,17 @@ async function buildTaxa(periods, report) {
       ageSource = ranges.ageSource;
     } else {
       // Last resort: genus-summary first/last appearance (old behaviour).
-      ageStartMa = record.fea;
-      ageEndMa = record.lla;
+      ageStartMa = record?.fea;
+      ageEndMa = record?.lla;
       ageSource = 'pbdb-envelope';
+      if (ageStartMa == null || ageEndMa == null) {
+        report.push(`taxa/${id}: no age source; omitted from generated catalog`);
+        continue;
+      }
       report.push(`taxa/${id}: fell back to genus-summary appearance ages`);
     }
 
-    const extant = record.ext === '1' || record.ext === 1;
+    const extant = record?.ext === '1' || record?.ext === 1;
     if (extant && ageEndMa <= 0.1 && ageStartMa > 50) {
       report.push(
         `taxa/${id}: extant / living with deep start ${ageStartMa} Ma — prefer manual ages`,
@@ -398,7 +411,7 @@ async function buildTaxa(periods, report) {
       commonName: hand.commonName ?? null,
       commonGroup: hand.commonGroup ?? fromCatalog?.candidate.commonGroup,
       family: hand.family ?? fromCatalog?.candidate.family
-        ?? (usable(record.fml) ? record.fml : undefined),
+        ?? (usable(record?.fml) ? record.fml : undefined),
       taxonomy: hand.taxonomy ?? fromCatalog?.result.taxonomy,
       realm: hand.realm,
       periodIds,
@@ -415,7 +428,7 @@ async function buildTaxa(periods, report) {
       useInIdentify: hand.useInIdentify ?? fromCatalog != null,
       kidSafe: hand.kidSafe ?? false,
       iconic: hand.iconic ?? false,
-      pbdb: {
+      pbdb: record ? {
         taxonNo: record.oid,
         attribution: record.att ?? null,
         firstInterval: record.tei ?? null,
@@ -424,7 +437,9 @@ async function buildTaxa(periods, report) {
         certainOccurrences: ranges?.certainOccurrences ?? null,
         formationsUsed: ranges?.formationsUsed ?? [],
         extant,
-      },
+      } : undefined,
+      sources: hand.sources ?? [],
+      reviewBatch: hand.reviewBatch ?? null,
     };
 
     for (const field of ['commonGroup', 'family', 'taxonomy', 'realm', 'imageAsset']) {

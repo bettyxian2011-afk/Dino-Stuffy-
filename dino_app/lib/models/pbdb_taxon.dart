@@ -2,6 +2,7 @@ class PbdbTaxon {
   const PbdbTaxon({
     required this.name,
     required this.rank,
+    this.taxonNo,
     this.attribution,
     this.firstAppearanceMa,
     this.lastAppearanceMa,
@@ -12,6 +13,7 @@ class PbdbTaxon {
 
   final String name;
   final String rank;
+  final String? taxonNo;
   final String? attribution;
   final double? firstAppearanceMa;
   final double? lastAppearanceMa;
@@ -82,6 +84,7 @@ class PbdbTaxon {
     return PbdbTaxon(
       name: json['nam'] as String,
       rank: parseRank(json['rnk']),
+      taxonNo: json['oid']?.toString(),
       attribution: json['att'] as String?,
       firstAppearanceMa: asDouble(json['fea']),
       lastAppearanceMa: asDouble(json['lea']),

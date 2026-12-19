@@ -11,6 +11,7 @@ import '../../models/geologic_period.dart';
 import '../../models/mass_extinction_event.dart';
 import '../../theme/strata_theme.dart';
 import 'deep_time_clock.dart';
+import 'timeline_source_sheet.dart';
 
 class TimelineScreen extends StatefulWidget {
   const TimelineScreen({
@@ -102,7 +103,20 @@ class _TimelineScreenState extends State<TimelineScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: StrataColors.cream,
-      appBar: AppBar(title: const Text('Deep Time')),
+      appBar: AppBar(
+        title: const Text('Deep Time'),
+        actions: [
+          IconButton(
+            tooltip: 'Timeline sources',
+            icon: const Icon(Icons.library_books_outlined),
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => const TimelineSourceSheet(),
+            ),
+          ),
+        ],
+      ),
       body: FutureBuilder<_TimelineData>(
         future: _future,
         builder: (context, snapshot) {
@@ -655,22 +669,29 @@ class _MiniTaxonPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ClipOval(
-            child: Image.asset(
-              taxon.imageAsset,
-              width: 27,
-              height: 27,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => ColoredBox(
-                color: Colors.white,
-                child: const SizedBox(
-                  width: 27,
-                  height: 27,
-                  child: Icon(Icons.pets, size: 15, color: StrataColors.brown),
+          if (taxon.reviewBatch != null)
+            const CircleAvatar(
+              radius: 13.5,
+              backgroundColor: Colors.white,
+              child: Icon(Icons.pets, size: 15, color: StrataColors.brown),
+            )
+          else
+            ClipOval(
+              child: Image.asset(
+                taxon.imageAsset,
+                width: 27,
+                height: 27,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => ColoredBox(
+                  color: Colors.white,
+                  child: const SizedBox(
+                    width: 27,
+                    height: 27,
+                    child: Icon(Icons.pets, size: 15, color: StrataColors.brown),
+                  ),
                 ),
               ),
             ),
-          ),
           const SizedBox(width: 6),
           Text(
             taxon.displayName,

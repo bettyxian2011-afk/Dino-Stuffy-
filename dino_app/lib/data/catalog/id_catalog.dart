@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../models/fossil_taxon.dart';
 import '../../models/id_result.dart';
+import '../../models/scientific_source.dart';
 
 /// Curated genera and UI metadata loaded from [assets/data/id_results.json].
 class IdCatalogEntry {
@@ -17,6 +18,7 @@ class IdCatalogEntry {
     required this.facts,
     required this.specimenImage,
     this.factsFromCloud = false,
+    this.sources = const [],
   });
 
   final String genus;
@@ -31,6 +33,7 @@ class IdCatalogEntry {
   /// True when [facts] came from a `taxa/{id}` document (bundled assets and/or
   /// Firestore). Those ages beat live PBDB appearance chips on Identify.
   final bool factsFromCloud;
+  final List<ScientificSource> sources;
 
   IdCatalogEntry copyWith({
     String? commonGroup,
@@ -41,6 +44,7 @@ class IdCatalogEntry {
     List<TaxonFact>? facts,
     String? specimenImage,
     bool? factsFromCloud,
+    List<ScientificSource>? sources,
   }) {
     return IdCatalogEntry(
       genus: genus,
@@ -52,6 +56,7 @@ class IdCatalogEntry {
       facts: facts ?? this.facts,
       specimenImage: specimenImage ?? this.specimenImage,
       factsFromCloud: factsFromCloud ?? this.factsFromCloud,
+      sources: sources ?? this.sources,
     );
   }
 }
@@ -97,6 +102,7 @@ class IdCatalog {
             : existing.taxonomy,
         facts: cloudFacts ? taxon.facts : existing.facts,
         factsFromCloud: cloudFacts,
+        sources: taxon.sources.isNotEmpty ? taxon.sources : existing.sources,
         tip: taxon.tip.isNotEmpty ? taxon.tip : existing.tip,
       );
     }
@@ -123,6 +129,7 @@ class IdCatalog {
       facts: taxon.facts,
       specimenImage: taxon.imageAsset,
       factsFromCloud: taxon.facts.isNotEmpty,
+      sources: taxon.sources,
     );
   }
 

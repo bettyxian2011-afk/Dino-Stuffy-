@@ -13,11 +13,12 @@ import '../screens/id_result/species_profile_screen.dart';
 import '../screens/identify/identify_screen.dart';
 import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/onboarding/sign_in_screen.dart';
-import '../screens/placeholders/placeholder_screen.dart';
 import '../screens/placeholders/shell_placeholder_tab.dart';
 import '../screens/shell/main_shell.dart';
 import '../screens/timeline/period_detail_screen.dart';
 import '../screens/timeline/timeline_screen.dart';
+import '../screens/timeline/taxon_review_screen.dart';
+import '../screens/at_risk/at_risk_screen.dart';
 import '../screens/translate/translate_screen.dart';
 
 GoRouter createAppRouter({
@@ -34,8 +35,14 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: '/sign-in',
-        builder: (context, state) =>
-            SignInScreen(accountRepository: accountRepository),
+        builder: (context, state) => SignInScreen(
+          accountRepository: accountRepository,
+          successRoute: switch (state.uri.queryParameters['returnTo']) {
+            '/review' => '/review',
+            '/at-risk' => '/at-risk',
+            _ => '/home',
+          },
+        ),
       ),
       GoRoute(
         path: '/account',
@@ -94,6 +101,14 @@ GoRouter createAppRouter({
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: '/review',
+                builder: (context, state) => const TaxonReviewScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: '/museums',
                 builder: (context, state) => const ShellPlaceholderTab(
                   title: 'Museums',
@@ -116,6 +131,9 @@ GoRouter createAppRouter({
           if (captured is CapturedSpecimen) {
             return IdResultScreen(captured: captured);
           }
+          if (captured is SpecimenDescriptionRequest) {
+            return IdResultScreen(description: captured.description);
+          }
           final id = state.uri.queryParameters['id'] ?? 'dact-1';
           return IdResultScreen(specimenId: id);
         },
@@ -137,10 +155,7 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: '/at-risk',
-        builder: (context, state) => const PlaceholderScreen(
-          title: 'At Risk',
-          subtitle: 'Endangered species — coming soon.',
-        ),
+        builder: (context, state) => const AtRiskScreen(),
       ),
       GoRoute(
         path: '/recent',

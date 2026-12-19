@@ -26,18 +26,16 @@ abstract final class IdentifyRefineCopy {
       'Describe grain, matrix, and shape below — then re-run with your notes.';
 
   static const fieldHint =
-      'e.g. “Grains look coarse, pebbles are rounded, about the size of a coin…”';
+      'Add visible features, approximate size or scale, and location if known…';
 
-  static String titleFor({required bool isRock}) =>
-      isRock ? titleRock : title;
+  static String titleFor({required bool isRock}) => isRock ? titleRock : title;
 
   static String subtitleFor({required bool isRock}) =>
       isRock ? subtitleRock : subtitleLowConfidence;
 
   static const examples = <RefineExample>[
     RefineExample(
-      sentence:
-          'The rock looks coarse-grained — I can see individual sand-sized bits.',
+      sentence: 'The rock looks coarse-grained — I can see individual sand-sized bits.',
       term: 'Grain',
       definition:
           'Grain size is how big the pieces in a rock are. Coarse = you can see '
@@ -47,8 +45,7 @@ abstract final class IdentifyRefineCopy {
       sentence:
           'Rounded pebbles are stuck in a finer gray matrix between them.',
       term: 'Matrix',
-      definition:
-          'Matrix is the finer “glue” or sediment between larger pebbles or fossils.',
+      definition: 'Matrix is the finer “glue” or sediment between larger pebbles or fossils.',
     ),
     RefineExample(
       sentence:
@@ -59,15 +56,15 @@ abstract final class IdentifyRefineCopy {
           'are raised lines on the surface — useful for ID.',
     ),
     RefineExample(
-      sentence: 'I placed a coin next to it for scale; the object is about 4 cm.',
+      sentence:
+          'I placed a coin next to it for scale; the object is about 4 cm.',
       term: 'Scale',
       definition:
           'A coin, ruler, or finger in the photo shows real size — that helps '
           'separate look-alike fossils and rocks.',
     ),
     RefineExample(
-      sentence:
-          'The pebbles are rounded (not sharp), so it may be conglomerate, not a tooth.',
+      sentence: 'The pebbles are rounded (not sharp), so it may be conglomerate, not a tooth.',
       term: 'Rounded vs angular',
       definition:
           'Rounded pebbles were worn by water; sharp angular bits suggest '

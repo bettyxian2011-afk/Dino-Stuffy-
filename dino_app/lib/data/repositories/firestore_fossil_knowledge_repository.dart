@@ -13,7 +13,7 @@ class FirestoreFossilKnowledgeRepository implements FossilKnowledgeRepository {
 
   final FirebaseFirestore _db;
   final Duration timeout;
-  Future<List<FossilTaxon>>? _iconicCache;
+  Future<List<FossilTaxon>>? _taxaCache;
 
   CollectionReference<Map<String, dynamic>> get _taxa => _db.collection('taxa');
 
@@ -32,6 +32,19 @@ class FirestoreFossilKnowledgeRepository implements FossilKnowledgeRepository {
   }
 
   @override
+  Future<List<FossilTaxon>> allTaxa() async {
+    try {
+      return await (_taxaCache ??= _taxa
+          .get()
+          .timeout(timeout)
+          .then(_parseDocs));
+    } catch (_) {
+      _taxaCache = null;
+      rethrow;
+    }
+  }
+
+  @override
   Future<FossilTaxon?> getTaxon(String id) async {
     final doc = await _taxa.doc(id.toLowerCase()).get().timeout(timeout);
     return _parse(doc.id, doc.data());
@@ -47,36 +60,23 @@ class FirestoreFossilKnowledgeRepository implements FossilKnowledgeRepository {
 
   @override
   Future<List<FossilTaxon>> taxaForIdentify() async {
-    final snap = await _taxa
-        .where('useInIdentify', isEqualTo: true)
-        .get()
-        .timeout(timeout);
-    return _parseDocs(snap);
+    return (await allTaxa()).where((taxon) => taxon.useInIdentify).toList();
   }
 
   @override
   Future<List<FossilTaxon>> iconicForPeriod(String periodId) async {
-    try {
-      final iconic = await (_iconicCache ??= _taxa
-          .where('iconic', isEqualTo: true)
-          .get()
-          .timeout(timeout)
-          .then(_parseDocs));
-      return iconic.where((t) => t.periodIds.contains(periodId)).toList();
-    } catch (_) {
-      _iconicCache = null;
-      rethrow;
-    }
+    return (await allTaxa())
+        .where((t) => t.iconic && t.periodIds.contains(periodId))
+        .toList();
   }
 
   @override
   Future<List<FossilTaxon>> kidPool(TaxonRealm realm, String periodId) async {
-    final snap = await _taxa
-        .where('kidSafe', isEqualTo: true)
-        .get()
-        .timeout(timeout);
-    return _parseDocs(
-      snap,
-    ).where((t) => t.realm == realm && t.periodIds.contains(periodId)).toList();
+    return (await allTaxa())
+        .where(
+          (t) =>
+              t.kidSafe && t.realm == realm && t.periodIds.contains(periodId),
+        )
+        .toList();
   }
 }

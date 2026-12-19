@@ -2,7 +2,7 @@
 
 Handoff for continuing work on `seed/build.mjs` (and related age logic) so **new** taxa and periods pulled from PBDB (and Macrostrat) land closer to curated scientific ranges — matching the quality of the hand-reviewed Firestore catalog.
 
-**Related docs:** [iteration-8-firestore-roadmap.md](./iteration-8-firestore-roadmap.md), [iteration-8-v0.3-identify-firestore.md](./iteration-8-v0.3-identify-firestore.md).
+**Related docs:** [taxon database update guidelines](./taxon-database-update-guidelines.md), [scientific catalog audit (2026-11)](./scientific-catalog-audit-2026-11.md), [iteration-8-firestore-roadmap.md](./iteration-8-firestore-roadmap.md), [iteration-8-v0.3-identify-firestore.md](./iteration-8-v0.3-identify-firestore.md).
 
 **Branch:** `feat/seed-age-accuracy` (do not push/merge without asking). Designed to merge cleanly with parallel ICS Deep Time timeline work from [stratigraphy.org](https://stratigraphy.org/).
 
@@ -198,6 +198,35 @@ npm run build          # full PBDB/Macrostrat rebuild (network; still no Firesto
 - Rewriting Identify confidence heuristics
 - Committing `firebase_options.dart` / Admin keys
 - Owning the richer ICS Deep Time timeline UI (parallel student work)
+
+---
+
+## Timeline source list and Deep Time review queue (2026-11)
+
+Deep Time uses the current ICS chart as the single consensus period scale. The
+app's **Timeline sources** sheet lists ICS, GTS2020, USGS GIP 141, and
+Macrostrat with each source's role. GTS2020 and USGS provide cross-checks;
+Macrostrat supplies formation-level context, not a competing period clock.
+PBDB remains useful for occurrence discovery, but a PBDB-only claim is not
+accepted as a curated fact without corroboration.
+
+Twenty additional genera are in `seed/curated/taxa.json` under
+`reviewBatch: deep-time-2026-11`. Their age ranges are provisional source-based
+curation, with citations and caveats attached to each record. The review tab
+shows age, period IDs, taxonomy, realm, and sources one taxon at a time. User
+decisions and notes are written to that user's
+`users/{uid}/taxonReviews/{taxonId}` subcollection; they do not change the
+shared taxon document or set its canonical `reviewed` flag.
+
+When curated ages change, run `npm run add-review-batch` for the tagged taxa,
+then `npm run apply-ages` to regenerate unreviewed catalog `periodIds` and
+schedule facts, and run `npm run test-ages` plus `npm run eval-ages`. The
+offline tests check each new row against the curated source and runtime period
+normalization. Firestore synchronization still requires Admin credentials
+outside the repository; `npm run upload` writes period documents and
+unreviewed taxa, while skipping cloud docs already marked `reviewed: true`.
+Do not use it until a live comparison confirms which cloud records would be
+updated.
 
 ---
 

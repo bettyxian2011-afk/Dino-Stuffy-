@@ -16,4 +16,10 @@ class StrataConfig {
     'GEMINI_MODEL',
     defaultValue: 'gemini-3.6-flash',
   );
+
+  /// Connect Firebase Auth and Functions to local emulators when enabled.
+  static const useFirebaseEmulators = bool.fromEnvironment(
+    'USE_FIREBASE_EMULATORS',
+    defaultValue: false,
+  );
 }

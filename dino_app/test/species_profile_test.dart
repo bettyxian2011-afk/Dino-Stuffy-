@@ -93,10 +93,7 @@ void main() {
 
       await tester.pumpWidget(
         wrap(
-          SpeciesProfileScreen(
-            genus: 'Dactylioceras',
-            taxonRepository: repo,
-          ),
+          SpeciesProfileScreen(genus: 'Dactylioceras', taxonRepository: repo),
         ),
       );
       await tester.pumpAndSettle();
@@ -133,7 +130,9 @@ void main() {
       expect(find.text('Retry PBDB lookup'), findsOneWidget);
     });
 
-    testWidgets('catalog ages beat live PBDB appearance labels', (tester) async {
+    testWidgets('catalog ages beat live PBDB appearance labels', (
+      tester,
+    ) async {
       final repo = _FakeTaxonRepository(
         taxon: const PbdbTaxon(
           name: 'Triceratops',
@@ -183,6 +182,9 @@ void main() {
 
 class _EmptyKnowledge implements FossilKnowledgeRepository {
   @override
+  Future<List<FossilTaxon>> allTaxa() async => const [];
+
+  @override
   Future<FossilTaxon?> getTaxon(String id) async => null;
 
   @override
@@ -194,8 +196,7 @@ class _EmptyKnowledge implements FossilKnowledgeRepository {
   Future<List<FossilTaxon>> taxaForIdentify() async => const [];
 
   @override
-  Future<List<FossilTaxon>> iconicForPeriod(String periodId) async =>
-      const [];
+  Future<List<FossilTaxon>> iconicForPeriod(String periodId) async => const [];
 
   @override
   Future<List<FossilTaxon>> kidPool(TaxonRealm realm, String periodId) async =>
@@ -206,6 +207,9 @@ class _MemoryKnowledge implements FossilKnowledgeRepository {
   _MemoryKnowledge(this.taxon);
 
   final FossilTaxon taxon;
+
+  @override
+  Future<List<FossilTaxon>> allTaxa() async => [taxon];
 
   @override
   Future<FossilTaxon?> getTaxon(String id) async =>
@@ -229,10 +233,7 @@ class _MemoryKnowledge implements FossilKnowledgeRepository {
 }
 
 class _FakeTaxonRepository implements TaxonRepository {
-  _FakeTaxonRepository({
-    required this.taxon,
-    this.failuresBeforeSuccess = 0,
-  });
+  _FakeTaxonRepository({required this.taxon, this.failuresBeforeSuccess = 0});
 
   final PbdbTaxon? taxon;
   final int failuresBeforeSuccess;

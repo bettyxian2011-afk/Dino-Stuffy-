@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node build.mjs",
     "apply-ages": "node apply-catalog-ages.mjs",
+    "add-review-batch": "node add-review-batch.mjs",
     "eval-ages": "node eval-ages.mjs",
     "test-ages": "node test-ages.mjs",
     "upload": "node upload.mjs"

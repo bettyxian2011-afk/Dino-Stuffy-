@@ -11,6 +11,9 @@ import {
   trimToCore,
   withinTol,
 } from './lib/ages.mjs';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 let failed = 0;
 function assert(cond, msg) {
@@ -89,6 +92,48 @@ assert(
   !withinTol({ ageStartMa: 83.6, ageEndMa: 64.9 }, { ageStartMa: 68, ageEndMa: 66 }, 5),
   'withinTol rejects wide PBDB envelope',
 );
+
+const seedRoot = path.dirname(fileURLToPath(import.meta.url));
+const appDataDir = path.join(seedRoot, '..', 'dino_app', 'assets', 'data');
+const [catalog, curated, fullPeriods] = await Promise.all([
+  readFile(path.join(appDataDir, 'taxa.json'), 'utf8').then(JSON.parse),
+  readFile(path.join(seedRoot, 'curated', 'taxa.json'), 'utf8').then(JSON.parse),
+  readFile(path.join(appDataDir, 'periods.json'), 'utf8').then(JSON.parse),
+]);
+const reviewBatch = Object.entries(catalog).filter(([, taxon]) =>
+  taxon.reviewBatch === 'deep-time-2026-11');
+assert(reviewBatch.length === 20, 'review batch contains exactly 20 taxa');
+for (const [id, taxon] of reviewBatch) {
+  const hand = Object.entries(curated).find(([name]) => name.toLowerCase() === id)?.[1];
+  const expectedPeriods = periodIdsFor(taxon.ageStartMa, taxon.ageEndMa, fullPeriods);
+  assert(
+    expectedPeriods.join(',') === (taxon.periodIds ?? []).join(','),
+    `${id} stored period IDs match runtime age normalization`,
+  );
+  assert(
+    hand?.reviewBatch === taxon.reviewBatch
+      && hand.ageStartMa === taxon.ageStartMa
+      && hand.ageEndMa === taxon.ageEndMa,
+    `${id} derived ages match curated source`,
+  );
+  assert((taxon.sources ?? []).length > 0, `${id} has at least one source for review`);
+}
+for (const [id, taxon] of Object.entries(catalog)) {
+  if (taxon.reviewed === true || taxon.ageStartMa == null || taxon.ageEndMa == null) continue;
+  const normalized = periodIdsFor(taxon.ageStartMa, taxon.ageEndMa, fullPeriods);
+  assert(
+    normalized.join(',') === (taxon.periodIds ?? []).join(','),
+    `${id} unreviewed period IDs match runtime age normalization`,
+  );
+  const schedule = taxon.facts?.find((fact) => fact.icon === 'schedule');
+  if (schedule) {
+    const expected = ageFact(taxon.ageStartMa, taxon.ageEndMa, normalized, fullPeriods);
+    assert(
+      schedule.value === expected.value && schedule.label === expected.label,
+      `${id} schedule fact matches its age and period`,
+    );
+  }
+}
 
 if (failed) {
   console.error(`\n${failed} failure(s)`);

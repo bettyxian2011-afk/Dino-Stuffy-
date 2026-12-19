@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../../models/id_result.dart';
+import '../../models/identify_evidence.dart';
 
 abstract class IdentifyRepository {
   Future<IdResult> getMockResult(String imageId);
@@ -14,9 +15,14 @@ abstract class IdentifyRepository {
   Future<IdResult> identify(Uint8List bytes, {String? userNotes});
 }
 
-class MockIdentifyRepository implements IdentifyRepository {
+abstract interface class SpecimenDescriptionRepository {
+  Future<IdResult> identifyDescription(String description);
+}
+
+class MockIdentifyRepository
+    implements IdentifyRepository, SpecimenDescriptionRepository {
   MockIdentifyRepository({AssetBundle? bundle})
-      : _bundle = bundle ?? rootBundle;
+    : _bundle = bundle ?? rootBundle;
 
   final AssetBundle _bundle;
   Map<String, dynamic>? _cache;
@@ -70,4 +76,20 @@ class MockIdentifyRepository implements IdentifyRepository {
       primaryConfidence: result.primaryConfidence,
     );
   }
+
+  @override
+  Future<IdResult> identifyDescription(String description) async => IdResult(
+    id: 'description-uncertain',
+    specimenImage: 'assets/images/fossil_ammonite.png',
+    confidenceLabel: 'LOW CONFIDENCE',
+    matchLabel: 'Live identification is unavailable',
+    tip: 'Add a photo or try again when live Gemini identification is enabled.',
+    taxonomy: const [],
+    candidates: const [],
+    facts: const [],
+    assessment: IdentifyAssessment.uncertain,
+    preliminaryClassifications: const [SpecimenClass.unknownObjects],
+    verificationStatus: VerificationStatus.unavailable,
+    verificationSummary: 'No live classifier or visual verifier is configured.',
+  );
 }

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dino_app/data/catalog/id_catalog.dart';
 import 'package:dino_app/data/repositories/fossil_knowledge_repository.dart';
+import 'package:dino_app/data/repositories/period_repository.dart';
 import 'package:dino_app/data/repositories/gemini_identify_repository.dart';
 import 'package:dino_app/data/repositories/taxon_repository.dart';
 import 'package:dino_app/data/services/gemini_vision_service.dart';
@@ -9,6 +10,7 @@ import 'package:dino_app/data/services/identification_heuristics.dart';
 import 'package:dino_app/data/services/image_compressor.dart';
 import 'package:dino_app/data/strata_services.dart';
 import 'package:dino_app/models/fossil_taxon.dart';
+import 'package:dino_app/models/geologic_period.dart';
 import 'package:dino_app/models/id_result.dart';
 import 'package:dino_app/models/pbdb_taxon.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 FossilTaxon _taxon({
   required String id,
   String? scientificName,
+  String? commonName,
   String commonGroup = 'Ammonite',
   String family = 'Dactylioceratidae',
   List<String> taxonomy = const ['Mollusca', 'Cephalopoda'],
@@ -29,10 +32,13 @@ FossilTaxon _taxon({
   bool iconic = false,
   TaxonRealm realm = TaxonRealm.ocean,
   List<String> periodIds = const ['jurassic'],
+  double? ageStartMa,
+  double? ageEndMa,
 }) {
   return FossilTaxon(
     id: id,
     scientificName: scientificName ?? id[0].toUpperCase() + id.substring(1),
+    commonName: commonName,
     commonGroup: commonGroup,
     family: family,
     taxonomy: taxonomy,
@@ -44,6 +50,8 @@ FossilTaxon _taxon({
     useInIdentify: useInIdentify,
     kidSafe: kidSafe,
     iconic: iconic,
+    ageStartMa: ageStartMa,
+    ageEndMa: ageEndMa,
   );
 }
 
@@ -51,6 +59,9 @@ class _MemoryKnowledge implements FossilKnowledgeRepository {
   _MemoryKnowledge(this.taxa);
 
   final List<FossilTaxon> taxa;
+
+  @override
+  Future<List<FossilTaxon>> allTaxa() async => taxa;
 
   @override
   Future<FossilTaxon?> getTaxon(String id) async {
@@ -85,6 +96,9 @@ class _MemoryKnowledge implements FossilKnowledgeRepository {
 }
 
 class _FailingKnowledge implements FossilKnowledgeRepository {
+  @override
+  Future<List<FossilTaxon>> allTaxa() => Future.error(StateError('offline'));
+
   @override
   Future<FossilTaxon?> getTaxon(String id) =>
       Future.error(StateError('offline'));
@@ -166,6 +180,76 @@ class _StubVision extends GeminiVisionService {
 }
 
 void main() {
+  test(
+    'Firestore age ranges replace stale period IDs and schedule facts',
+    () async {
+      const periods = [
+        GeologicPeriod(
+          id: 'cretaceous',
+          name: 'Cretaceous',
+          era: GeologicEra.mesozoic,
+          startMa: 143.1,
+          endMa: 66,
+          blurb: '',
+          order: 9,
+        ),
+        GeologicPeriod(
+          id: 'paleogene',
+          name: 'Paleogene',
+          era: GeologicEra.cenozoic,
+          startMa: 66,
+          endMa: 23.04,
+          blurb: '',
+          order: 10,
+        ),
+        GeologicPeriod(
+          id: 'neogene',
+          name: 'Neogene',
+          era: GeologicEra.cenozoic,
+          startMa: 23.04,
+          endMa: 2.58,
+          blurb: '',
+          order: 11,
+        ),
+        GeologicPeriod(
+          id: 'quaternary',
+          name: 'Quaternary',
+          era: GeologicEra.cenozoic,
+          startMa: 2.58,
+          endMa: 0,
+          blurb: '',
+          order: 12,
+        ),
+      ];
+      final otodus = _taxon(
+        id: 'otodus',
+        scientificName: 'Otodus',
+        commonName: 'Megalodon',
+        iconic: true,
+        ageStartMa: 65,
+        ageEndMa: 3.6,
+        periodIds: const ['cretaceous', 'paleogene', 'neogene', 'quaternary'],
+        facts: const [
+          TaxonFact(icon: 'schedule', value: '15Ma', label: 'Miocene'),
+          TaxonFact(icon: 'public', value: '100', label: 'PBDB records'),
+        ],
+      );
+      final repository = PeriodAwareFossilKnowledgeRepository(
+        source: _MemoryKnowledge([otodus]),
+        periodRepository: AssetPeriodRepository(periods: periods),
+      );
+
+      expect(await repository.iconicForPeriod('cretaceous'), isEmpty);
+      expect(await repository.iconicForPeriod('quaternary'), isEmpty);
+      final paleogene = await repository.iconicForPeriod('paleogene');
+      expect(paleogene.single.periodIds, ['paleogene', 'neogene']);
+      expect(paleogene.single.facts.first.value, '65–4Ma');
+      expect(paleogene.single.facts.first.label, 'Paleogene–Neogene');
+      expect(paleogene.single.facts.last.label, 'PBDB records');
+      expect(paleogene.single.scheduleFactValue, '65–4 Ma');
+    },
+  );
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   tearDown(StrataServices.resetForTest);
@@ -409,31 +493,28 @@ void main() {
       expect(result.primaryConfidence, _expectedConfidence(inCatalog: true));
     });
 
-    test(
-      'local catalog facts beat live PBDB age chips',
-      () async {
-        final catalog = await IdCatalog.load();
-        final repo = GeminiIdentifyRepository(
-          vision: _StubVision(
-            const GeminiVisionResult(
-              assessment: IdentifyAssessment.fossil,
-              candidates: [
-                GeminiVisionCandidate(genus: 'Dactylioceras', confidence: 88),
-              ],
-            ),
+    test('local catalog facts beat live PBDB age chips', () async {
+      final catalog = await IdCatalog.load();
+      final repo = GeminiIdentifyRepository(
+        vision: _StubVision(
+          const GeminiVisionResult(
+            assessment: IdentifyAssessment.fossil,
+            candidates: [
+              GeminiVisionCandidate(genus: 'Dactylioceras', confidence: 88),
+            ],
           ),
-          taxonRepository: _FixedTaxonRepository(_pbdbDactylioceras),
-          catalog: catalog,
-          compressor: const _PassthroughCompressor(),
-        );
+        ),
+        taxonRepository: _FixedTaxonRepository(_pbdbDactylioceras),
+        catalog: catalog,
+        compressor: const _PassthroughCompressor(),
+      );
 
-        final result = await repo.identify(Uint8List.fromList([1, 2, 3]));
-        expect(result.facts.map((f) => f.label), isNot(contains('PBDB range')));
-        expect(result.facts.map((f) => f.value), contains('180Ma'));
-        expect(result.pbdbVerified, isTrue);
-        expect(result.primaryConfidence, _expectedConfidence(inCatalog: true));
-        expect(result.bestMatch.family, 'Dactylioceratidae');
-      },
-    );
+      final result = await repo.identify(Uint8List.fromList([1, 2, 3]));
+      expect(result.facts.map((f) => f.label), isNot(contains('PBDB range')));
+      expect(result.facts.map((f) => f.value), contains('180Ma'));
+      expect(result.pbdbVerified, isTrue);
+      expect(result.primaryConfidence, _expectedConfidence(inCatalog: true));
+      expect(result.bestMatch.family, 'Dactylioceratidae');
+    });
   });
 }

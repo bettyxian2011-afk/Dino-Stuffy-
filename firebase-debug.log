@@ -1,0 +1,57 @@
+[debug] [2026-11-27T18:24:55.927Z] ----------------------------------------------------------------------
+[debug] [2026-11-27T18:24:55.928Z] Command:       /opt/homebrew/Cellar/node/26.12.0/bin/node /opt/homebrew/bin/firebase login:list
+[debug] [2026-11-27T18:24:55.929Z] CLI Version:   15.34.0
+[debug] [2026-11-27T18:24:55.929Z] Platform:      darwin
+[debug] [2026-11-27T18:24:55.929Z] Node Version:  v26.12.0
+[debug] [2026-11-27T18:24:55.929Z] Detected Agent: codex_cli
+[debug] [2026-11-27T18:24:55.929Z] Time:          Fri Nov 27 2026 10:24:55 GMT-0800 (Pacific Standard Time)
+[debug] [2026-11-27T18:24:55.929Z] ----------------------------------------------------------------------
+[debug] 
+[info] Logged in as bettyxian2011@gmail.com
+[debug] [2026-11-27T18:25:00.956Z] Analytics tracking failed during error path: Timed out. {}
+[debug] [2026-11-27T18:25:00.961Z] Error: EPERM: operation not permitted, open '/Users/bettyxian/.config/configstore/firebase-tools.json.480807127'
+    at Object.openSync (node:fs:782:18)
+    at writeFile.writeFileSync [as sync] (/opt/homebrew/Cellar/firebase-cli/15.34.0/libexec/lib/node_modules/firebase-tools/node_modules/write-file-atomic/index.js:205:13)
+    at set all (/opt/homebrew/Cellar/firebase-cli/15.34.0/libexec/lib/node_modules/firebase-tools/node_modules/configstore/index.js:61:20)
+    at Configstore.delete (/opt/homebrew/Cellar/firebase-cli/15.34.0/libexec/lib/node_modules/firebase-tools/node_modules/configstore/index.js:101:12)
+    at process.<anonymous> (/opt/homebrew/Cellar/firebase-cli/15.34.0/libexec/lib/node_modules/firebase-tools/lib/bin/cli.js:95:45)
+    at process.emit (node:events:526:24)
+    at process.exit (node:internal/process/per_thread:236:15)
+    at /opt/homebrew/Cellar/firebase-cli/15.34.0/libexec/lib/node_modules/firebase-tools/lib/command.js:131:25
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[error] 
+[error] Error: An unexpected error has occurred.
+[debug] [2026-11-27T18:25:04.429Z] ----------------------------------------------------------------------
+[debug] [2026-11-27T18:25:04.430Z] Command:       /opt/homebrew/Cellar/node/26.12.0/bin/node /opt/homebrew/bin/firebase projects:list --json
+[debug] [2026-11-27T18:25:04.430Z] CLI Version:   15.34.0
+[debug] [2026-11-27T18:25:04.430Z] Platform:      darwin
+[debug] [2026-11-27T18:25:04.430Z] Node Version:  v26.12.0
+[debug] [2026-11-27T18:25:04.430Z] Detected Agent: codex_cli
+[debug] [2026-11-27T18:25:04.430Z] Time:          Fri Nov 27 2026 10:25:04 GMT-0800 (Pacific Standard Time)
+[debug] [2026-11-27T18:25:04.430Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-11-27T18:25:04.433Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-11-27T18:25:04.433Z] > authorizing via signed-in user (bettyxian2011@gmail.com)
+[debug] [2026-11-27T18:25:04.438Z] Checked if tokens are valid: true, expires at: 1795807456882
+[debug] [2026-11-27T18:25:04.438Z] Checked if tokens are valid: true, expires at: 1795807456882
+[debug] [2026-11-27T18:25:04.439Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects pageSize=1000
+[debug] [2026-11-27T18:25:04.450Z] *** [apiv2] error from fetch(https://firebase.googleapis.com/v1beta1/projects?pageSize=1000, {"headers":{},"method":"GET","signal":{}}): Error: getaddrinfo ENOTFOUND firebase.googleapis.com
+[debug] [2026-11-27T18:25:04.450Z] Failed to make request to https://firebase.googleapis.com/v1beta1/projects?pageSize=1000
+[debug] [2026-11-27T18:25:04.452Z] FirebaseError: Failed to make request to https://firebase.googleapis.com/v1beta1/projects?pageSize=1000
+    at RetryOperation._fn (/opt/homebrew/Cellar/firebase-cli/15.34.0/libexec/lib/node_modules/firebase-tools/lib/apiv2.js:338:31)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[error] 
+[error] Error: Failed to list Firebase projects. See firebase-debug.log for more info.
+[debug] [2026-11-27T18:25:04.716Z] Error: EPERM: operation not permitted, open '/Users/bettyxian/.config/configstore/firebase-tools.json.3361616625'
+    at Object.openSync (node:fs:782:18)
+    at writeFile.writeFileSync [as sync] (/opt/homebrew/Cellar/firebase-cli/15.34.0/libexec/lib/node_modules/firebase-tools/node_modules/write-file-atomic/index.js:205:13)
+    at set all (/opt/homebrew/Cellar/firebase-cli/15.34.0/libexec/lib/node_modules/firebase-tools/node_modules/configstore/index.js:61:20)
+    at Configstore.delete (/opt/homebrew/Cellar/firebase-cli/15.34.0/libexec/lib/node_modules/firebase-tools/node_modules/configstore/index.js:101:12)
+    at process.<anonymous> (/opt/homebrew/Cellar/firebase-cli/15.34.0/libexec/lib/node_modules/firebase-tools/lib/bin/cli.js:95:45)
+    at process.emit (node:events:526:24)
+    at process.exit (node:internal/process/per_thread:236:15)
+    at Timeout._onTimeout (/opt/homebrew/Cellar/firebase-cli/15.34.0/libexec/lib/node_modules/firebase-tools/lib/errorOut.js:20:17)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+[error] 
+[error] Error: An unexpected error has occurred.

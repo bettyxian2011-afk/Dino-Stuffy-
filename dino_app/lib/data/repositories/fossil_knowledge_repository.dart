@@ -1,10 +1,16 @@
 import '../../models/fossil_taxon.dart';
+import '../../models/geologic_period.dart';
 import '../catalog/knowledge_assets.dart';
+import 'period_repository.dart';
 
 /// Shared fossil knowledge (`taxa`) for Identify, Deep Time, and Kids Mode.
 ///
 /// Implementations are **read-only**. Catalog writes happen outside the app.
 abstract class FossilKnowledgeRepository {
+  /// All valid taxa from the selected source. Firestore is preferred online;
+  /// bundled assets are used only when the collection is unavailable/empty.
+  Future<List<FossilTaxon>> allTaxa();
+
   Future<FossilTaxon?> getTaxon(String id);
 
   Stream<FossilTaxon?> watchTaxon(String id);
@@ -35,6 +41,9 @@ class AssetFossilKnowledgeRepository implements FossilKnowledgeRepository {
       all.values.toList(growable: false);
 
   @override
+  Future<List<FossilTaxon>> allTaxa() async => _values(await _all());
+
+  @override
   Future<FossilTaxon?> getTaxon(String id) async {
     return (await _all())[id.toLowerCase()];
   }
@@ -46,19 +55,19 @@ class AssetFossilKnowledgeRepository implements FossilKnowledgeRepository {
 
   @override
   Future<List<FossilTaxon>> taxaForIdentify() async {
-    return _values(await _all()).where((t) => t.useInIdentify).toList();
+    return (await allTaxa()).where((t) => t.useInIdentify).toList();
   }
 
   @override
   Future<List<FossilTaxon>> iconicForPeriod(String periodId) async {
-    return _values(
-      await _all(),
-    ).where((t) => t.iconic && t.periodIds.contains(periodId)).toList();
+    return (await allTaxa())
+        .where((t) => t.iconic && t.periodIds.contains(periodId))
+        .toList();
   }
 
   @override
   Future<List<FossilTaxon>> kidPool(TaxonRealm realm, String periodId) async {
-    return _values(await _all())
+    return (await allTaxa())
         .where(
           (t) =>
               t.kidSafe && t.realm == realm && t.periodIds.contains(periodId),
@@ -67,12 +76,37 @@ class AssetFossilKnowledgeRepository implements FossilKnowledgeRepository {
   }
 }
 
-/// Tries a remote (Firestore) source, then the bundled assets.
+/// Merges the bundled seed with Firestore, with Firestore winning per taxon.
+/// This keeps locally queued taxa visible while a targeted Firestore sync is
+/// pending, without allowing stale asset copies to replace cloud edits.
 class FallbackFossilKnowledgeRepository implements FossilKnowledgeRepository {
   FallbackFossilKnowledgeRepository({required this.local, this.remote});
 
   final FossilKnowledgeRepository local;
   final FossilKnowledgeRepository? remote;
+
+  @override
+  Future<List<FossilTaxon>> allTaxa() async {
+    final localTaxa = await local.allTaxa();
+    final cloud = remote;
+    if (cloud == null) return localTaxa;
+    try {
+      return _mergeTaxa(localTaxa, await cloud.allTaxa());
+    } catch (_) {
+      return localTaxa;
+    }
+  }
+
+  List<FossilTaxon> _mergeTaxa(
+    Iterable<FossilTaxon> localTaxa,
+    Iterable<FossilTaxon> cloudTaxa,
+  ) {
+    final merged = {for (final taxon in localTaxa) taxon.id: taxon};
+    for (final taxon in cloudTaxa) {
+      merged[taxon.id] = taxon;
+    }
+    return merged.values.toList(growable: false);
+  }
 
   Future<T> _preferRemote<T>({
     required Future<T> Function(FossilKnowledgeRepository source) read,
@@ -91,10 +125,20 @@ class FallbackFossilKnowledgeRepository implements FossilKnowledgeRepository {
 
   @override
   Future<FossilTaxon?> getTaxon(String id) {
-    return _preferRemote(
-      read: (source) => source.getTaxon(id),
-      isEmpty: (value) => value == null,
-    );
+    return _getTaxon(id);
+  }
+
+  Future<FossilTaxon?> _getTaxon(String id) async {
+    final cloud = remote;
+    if (cloud != null) {
+      try {
+        final taxon = await cloud.getTaxon(id);
+        if (taxon != null) return taxon;
+      } catch (_) {
+        // Try the bundled copy below.
+      }
+    }
+    return local.getTaxon(id);
   }
 
   @override
@@ -119,25 +163,105 @@ class FallbackFossilKnowledgeRepository implements FossilKnowledgeRepository {
 
   @override
   Future<List<FossilTaxon>> taxaForIdentify() {
-    return _preferRemote(
-      read: (source) => source.taxaForIdentify(),
-      isEmpty: (value) => value.isEmpty,
-    );
+    return _mergedQuery((source) => source.taxaForIdentify());
   }
 
   @override
   Future<List<FossilTaxon>> iconicForPeriod(String periodId) {
-    return _preferRemote(
-      read: (source) => source.iconicForPeriod(periodId),
-      isEmpty: (value) => value.isEmpty,
-    );
+    return _mergedQuery((source) => source.iconicForPeriod(periodId));
   }
 
   @override
   Future<List<FossilTaxon>> kidPool(TaxonRealm realm, String periodId) {
-    return _preferRemote(
-      read: (source) => source.kidPool(realm, periodId),
-      isEmpty: (value) => value.isEmpty,
-    );
+    return _mergedQuery((source) => source.kidPool(realm, periodId));
+  }
+
+  Future<List<FossilTaxon>> _mergedQuery(
+    Future<List<FossilTaxon>> Function(FossilKnowledgeRepository source) query,
+  ) async {
+    final localItems = await query(local);
+    final cloud = remote;
+    if (cloud == null) return localItems;
+    try {
+      return _mergeTaxa(localItems, await query(cloud));
+    } catch (_) {
+      return localItems;
+    }
+  }
+}
+
+/// Rebuilds denormalized period membership and schedule facts from Firestore
+/// age ranges plus the active ICS period catalog on every read path.
+class PeriodAwareFossilKnowledgeRepository
+    implements FossilKnowledgeRepository {
+  PeriodAwareFossilKnowledgeRepository({
+    required this.source,
+    required this.periodRepository,
+  });
+
+  final FossilKnowledgeRepository source;
+  final PeriodRepository periodRepository;
+
+  Future<List<GeologicPeriod>>? _periodsCache;
+
+  Future<List<GeologicPeriod>> _periods() async {
+    try {
+      return await (_periodsCache ??= periodRepository.getPeriods());
+    } catch (_) {
+      _periodsCache = null;
+      rethrow;
+    }
+  }
+
+  FossilTaxon _normalize(FossilTaxon taxon, List<GeologicPeriod> periods) =>
+      taxon.withDerivedPeriodData(periods);
+
+  List<FossilTaxon> _normalizeAll(
+    Iterable<FossilTaxon> taxa,
+    List<GeologicPeriod> periods,
+  ) => taxa.map((taxon) => _normalize(taxon, periods)).toList(growable: false);
+
+  @override
+  Future<List<FossilTaxon>> allTaxa() async =>
+      _normalizeAll(await source.allTaxa(), await _periods());
+
+  @override
+  Future<FossilTaxon?> getTaxon(String id) async {
+    final taxon = await source.getTaxon(id);
+    if (taxon == null) return null;
+    return _normalize(taxon, await _periods());
+  }
+
+  @override
+  Stream<FossilTaxon?> watchTaxon(String id) async* {
+    final periods = await _periods();
+    await for (final taxon in source.watchTaxon(id)) {
+      yield taxon == null ? null : _normalize(taxon, periods);
+    }
+  }
+
+  @override
+  Future<List<FossilTaxon>> taxaForIdentify() async =>
+      _normalizeAll(await source.taxaForIdentify(), await _periods());
+
+  @override
+  Future<List<FossilTaxon>> iconicForPeriod(String periodId) async {
+    final periods = await _periods();
+    return _normalizeAll(await source.allTaxa(), periods)
+        .where((taxon) => taxon.iconic && taxon.periodIds.contains(periodId))
+        .toList(growable: false);
+  }
+
+  @override
+  Future<List<FossilTaxon>> kidPool(TaxonRealm realm, String periodId) async {
+    final periods = await _periods();
+    return _normalizeAll(await source.allTaxa(), periods)
+        .where(
+          (taxon) =>
+              taxon.kidSafe &&
+              taxon.realm == realm &&
+              taxon.periodIds.contains(periodId),
+        )
+        .toList(growable: false);
   }
 }

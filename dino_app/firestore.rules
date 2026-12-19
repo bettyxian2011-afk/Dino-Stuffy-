@@ -62,6 +62,18 @@ service cloud.firestore {
           || (request.resource.data.photoURL is string
             && request.resource.data.photoURL.size() <= 2048));
       allow delete: if false;
+
+      match /taxonReviews/{taxonId} {
+        allow read: if ownsProfile(uid);
+        allow create, update: if ownsProfile(uid)
+          && request.resource.data.keys().hasAll(['status', 'notes', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['status', 'notes', 'updatedAt'])
+          && request.resource.data.status in ['checked', 'needs-correction']
+          && request.resource.data.notes is string
+          && request.resource.data.notes.size() <= 1000
+          && request.resource.data.updatedAt is timestamp;
+        allow delete: if false;
+      }
     }
   }
 }

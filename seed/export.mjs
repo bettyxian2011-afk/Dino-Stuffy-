@@ -26,6 +26,7 @@ const FIELD_ORDER = [
   'periodIds', 'ageStartMa', 'ageEndMa', 'ageSource', 'ageEnvelope', 'ageCore',
   'reviewed', 'facts', 'funFacts', 'tip', 'imageAsset', 'useInIdentify',
   'kidSafe', 'iconic', 'pbdb',
+  'sources', 'reviewBatch',
 ];
 const REALMS = ['land', 'sky', 'ocean'];
 
@@ -98,6 +99,10 @@ function problemsWith(id, doc) {
     problems.push('ageSource must be manual, macrostrat, pbdb-core, or pbdb-envelope');
   }
   if (doc.pbdb != null && !isString(doc.pbdb.taxonNo)) problems.push('pbdb.taxonNo must be a string');
+  if (doc.sources != null && (!Array.isArray(doc.sources) || !doc.sources.every(
+    (source) => source && isString(source.name) && isString(source.url) && isString(source.kind),
+  ))) problems.push('sources must be a list of {name, url, kind} records');
+  if (doc.reviewBatch != null && !isString(doc.reviewBatch)) problems.push('reviewBatch must be a string');
   if (id !== id.toLowerCase()) problems.push('doc id must be lowercase');
   return problems;
 }

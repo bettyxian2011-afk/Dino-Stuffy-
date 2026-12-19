@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/strata_theme.dart';
 
-enum ShellTab { home, map, timeline, museums }
+enum ShellTab { home, map, timeline, review, museums }
 
 class StrataBottomNav extends StatelessWidget {
   const StrataBottomNav({
@@ -79,6 +79,12 @@ class StrataBottomNav extends StatelessWidget {
                 label: 'Time',
                 selected: active == ShellTab.timeline,
                 onTap: () => onSelect(ShellTab.timeline),
+              ),
+              _NavItem(
+                icon: Icons.fact_check_outlined,
+                label: 'Review',
+                selected: active == ShellTab.review,
+                onTap: () => onSelect(ShellTab.review),
               ),
               _NavItem(
                 icon: Icons.account_balance_outlined,

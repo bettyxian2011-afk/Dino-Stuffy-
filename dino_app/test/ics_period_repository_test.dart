@@ -131,4 +131,43 @@ void main() {
       expect(await repository.getPeriods(), [basePeriod]);
     },
   );
+
+  test(
+    'uses pinned ICS boundaries offline while preserving curated copy',
+    () async {
+      final basePeriod = GeologicPeriod(
+        id: 'cretaceous',
+        name: 'Cretaceous',
+        era: GeologicEra.mesozoic,
+        startMa: 145,
+        endMa: 66,
+        blurb: 'Offline description.',
+        order: 9,
+        color: '#FFFFFF',
+        pbdbIntervalId: 'int:14',
+      );
+      final pinnedPeriod = GeologicPeriod(
+        id: 'cretaceous',
+        name: 'Cretaceous',
+        era: GeologicEra.mesozoic,
+        startMa: 143.1,
+        endMa: 66,
+        blurb: 'Pinned blurb',
+        order: 9,
+        color: '#123456',
+      );
+      final repository = IcsOverlayPeriodRepository(
+        base: _BasePeriods([basePeriod]),
+        ics: _UnavailableIcsPeriods(),
+        canonicalFallback: _BasePeriods([pinnedPeriod]),
+      );
+
+      final result = await repository.getPeriods();
+      expect(result.single.startMa, 143.1);
+      expect(result.single.endMa, 66);
+      expect(result.single.color, '#123456');
+      expect(result.single.blurb, 'Offline description.');
+      expect(result.single.pbdbIntervalId, 'int:14');
+    },
+  );
 }

@@ -205,7 +205,7 @@ flowchart TD
 
 - Full Dig Map with permits / Camp Prep
 - Deep Time, Museums, Firebase accounts, and Kids Mode — specified in [iteration-8-firestore-roadmap.md](./iteration-8-firestore-roadmap.md)
-- **At Risk tab** — replace the placeholder with a conservation explorer that surfaces living species at risk of extinction (status, habitat, threats), bridging extinct taxa from the fossil modules to modern biodiversity. Kids Mode reuses that red-list catalog later.
+- **Curated At Risk explorer** — the on-demand IUCN lookup is implemented for living species by scientific name. The Firebase callable keeps the token server-side and returns the latest assessment with citation. A curated collection and Kids Mode remain future work.
 - Live ID streaming inference
 - Species “full profile” deep content beyond a stub
 

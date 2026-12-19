@@ -58,7 +58,7 @@ class _PeriodDetailScreenState extends State<PeriodDetailScreen> {
           ? realmOrder
           : a.displayName.compareTo(b.displayName);
     });
-    return _PeriodDetailData(period, taxa.take(5).toList(growable: false));
+    return _PeriodDetailData(period, taxa);
   }
 
   void _retry() => setState(() => _future = _load());
@@ -255,25 +255,40 @@ class _TaxonCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.asset(
-                  taxon.imageAsset,
+              if (taxon.reviewBatch != null)
+                Container(
                   width: 76,
                   height: 76,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
+                  decoration: BoxDecoration(
+                    color: StrataColors.cream,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.pets,
+                    color: StrataColors.brown,
+                    size: 32,
+                  ),
+                )
+              else
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.asset(
+                    taxon.imageAsset,
                     width: 76,
                     height: 76,
-                    color: StrataColors.cream,
-                    child: const Icon(
-                      Icons.pets,
-                      color: StrataColors.brown,
-                      size: 32,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Container(
+                      width: 76,
+                      height: 76,
+                      color: StrataColors.cream,
+                      child: const Icon(
+                        Icons.pets,
+                        color: StrataColors.brown,
+                        size: 32,
+                      ),
                     ),
                   ),
                 ),
-              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

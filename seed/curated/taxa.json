@@ -78,5 +78,125 @@
     "funFacts": [],
     "ageStartMa": 70,
     "ageEndMa": 66
+  },
+  "Anomalocaris": {
+    "realm": "ocean", "commonName": "Anomalocaris", "commonGroup": "Radiodont", "family": "Anomalocarididae",
+    "taxonomy": ["Animalia", "Arthropoda", "Radiodonta"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 518, "ageEndMa": 505, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "Royal Ontario Museum: Anomalocaris canadensis", "url": "https://www.rom.on.ca/en/collections-research/research-community/burgess-shale/anomalocaris-canadensis", "kind": "museum/research", "note": "Burgess Shale occurrence; source describes a roughly 506-million-year-old specimen."}]
+  },
+  "Isotelus": {
+    "realm": "ocean", "commonName": "Giant trilobite", "commonGroup": "Asaphid trilobite", "family": "Asaphidae",
+    "taxonomy": ["Animalia", "Arthropoda", "Trilobita", "Asaphida"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 458, "ageEndMa": 443.1, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "Ohio Department of Natural Resources: Isotelus", "url": "https://ohiodnr.gov/discover-and-learn/safety-conservation/about-ODNR/geologic-survey/educational-resources/isotelus-fossil", "kind": "state geological survey", "note": "Identifies Ohio specimens as Late Ordovician, about 445 Ma. The genus range here is provisional and should be checked against dated occurrence records."}, {"name": "Oklahoma Geological Survey: Common Fossils of Oklahoma", "url": "https://ogs.ou.edu/docs/educationalpublications/EP10.pdf", "kind": "state geological survey", "note": "Reports the genus is restricted to Ordovician-age rocks worldwide; its printed numerical endpoints use an older timescale, so only its period-level statement is used here."}]
+  },
+  "Eurypterus": {
+    "realm": "ocean", "commonName": "Sea scorpion", "commonGroup": "Eurypterid", "family": "Eurypteridae",
+    "taxonomy": ["Animalia", "Arthropoda", "Chelicerata", "Eurypterida"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 432, "ageEndMa": 419.62, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "Museum of the Earth: Pre-Devonian Life in New York", "url": "https://www.museumoftheearth.org/ny-rocks/pre-devonian", "kind": "museum/university", "note": "Documents Eurypterus remipes in Silurian Bertie Limestone."}]
+  },
+  "Dunkleosteus": {
+    "realm": "ocean", "commonName": "Armored fish", "commonGroup": "Arthrodire placoderm", "family": "Dunkleosteidae",
+    "taxonomy": ["Animalia", "Chordata", "Placodermi", "Arthrodira"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 382, "ageEndMa": 358.86, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "U.S. National Park Service: Ohio state fossils", "url": "https://home.nps.gov/subjects/fossils/official-state-fossils.htm", "kind": "federal science agency", "note": "Identifies Dunkleosteus terrelli as a Devonian fossil fish."}]
+  },
+  "Meganeura": {
+    "realm": "sky", "commonName": "Giant griffinfly", "commonGroup": "Meganeurid insect", "family": "Meganeuridae",
+    "taxonomy": ["Animalia", "Arthropoda", "Insecta", "Palaeodictyopteroidea"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 307, "ageEndMa": 299, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "Muséum national d’Histoire naturelle: Meganeura monyi", "url": "https://www.mnhn.fr/fr/meganeura-monyi-libellule-geante", "kind": "national museum", "note": "Documents the classic Meganeura fossil from the Commentry coal basin; verify the full genus range."}]
+  },
+  "Arthropleura": {
+    "realm": "land", "commonName": "Giant millipede relative", "commonGroup": "Arthropleurid myriapod", "family": "Arthropleuridae",
+    "taxonomy": ["Animalia", "Arthropoda", "Myriapoda", "Arthropleurida"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 346, "ageEndMa": 290, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "Natural History Museum, London: Arthropleura", "url": "https://www.nhm.ac.uk/discover/news/2024/october/largest-ever-millipede-head-revealed.html", "kind": "museum/research", "note": "Reports a Carboniferous–Permian range of about 346–290 Ma; the genus crosses a period boundary."}]
+  },
+  "Dimetrodon": {
+    "realm": "land", "commonName": "Sail-backed synapsid", "commonGroup": "Sphenacodontid synapsid", "family": "Sphenacodontidae",
+    "taxonomy": ["Animalia", "Chordata", "Synapsida", "Sphenacodontia"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 295, "ageEndMa": 272, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "New Mexico State University Zuhl Museum: Dimetrodon specimen", "url": "https://digitalcommons.nmsu.edu/zuhlcollection/2001/", "kind": "university museum", "note": "Documents an Early Permian Dimetrodon milleri specimen from the Moran Formation; do not confuse the genus with dinosaurs."}]
+  },
+  "Mesosaurus": {
+    "realm": "ocean", "commonName": "Early aquatic reptile", "commonGroup": "Mesosaurid reptile", "family": "Mesosauridae",
+    "taxonomy": ["Animalia", "Chordata", "Reptilia", "Mesosauridae"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 280, "ageEndMa": 270, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "National Museum, Bloemfontein: Palaeontology collection", "url": "https://nationalmuseum.co.za/palaeontology/", "kind": "national museum", "note": "Lists Mesosaurus among its Permian fossil collection; the cited Whitehill Formation range should be checked before accepting endpoints."}]
+  },
+  "Coelophysis": {
+    "realm": "land", "commonName": "Coelophysis", "commonGroup": "Coelophysoid theropod", "family": "Coelophysidae",
+    "taxonomy": ["Animalia", "Chordata", "Dinosauria", "Theropoda"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 220, "ageEndMa": 201.4, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "American Museum of Natural History: Coelophysis", "url": "https://www.amnh.org/explore/ology/ology-cards/263-coelophysis", "kind": "museum", "note": "Places the Ghost Ranch fossils in the Late Triassic and gives a broad rounded 220–200 Ma estimate. Rounded 200 Ma is younger than the ICS Triassic boundary, so this curated range is capped at 201.4 Ma pending formation-level refinement."}]
+  },
+  "Plateosaurus": {
+    "realm": "land", "commonName": "Plateosaurus", "commonGroup": "Plateosaurid sauropodomorph", "family": "Plateosauridae",
+    "taxonomy": ["Animalia", "Chordata", "Dinosauria", "Sauropodomorpha"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 214, "ageEndMa": 204, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "Natural History Museum, London: Plateosaurus", "url": "https://www.nhm.ac.uk/discover/dino-directory/plateosaurus.html", "kind": "museum", "note": "Identifies Plateosaurus as Late Triassic; source gives an approximate age near 210 Ma."}]
+  },
+  "Stegosaurus": {
+    "realm": "land", "commonName": "Stegosaurus", "commonGroup": "Stegosaurid dinosaur", "family": "Stegosauridae",
+    "taxonomy": ["Animalia", "Chordata", "Dinosauria", "Ornithischia"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 155, "ageEndMa": 150, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "Natural History Museum, London: Stegosaurus specimen", "url": "https://www.nhm.ac.uk/press-office/press-releases/world_s-most-complete_stegosaurus-goes-on-show.html", "kind": "museum collection", "note": "Museum specimen is dated to about 150 Ma; genus range and formation-based endpoints need review."}]
+  },
+  "Archaeopteryx": {
+    "realm": "sky", "commonName": "Archaeopteryx", "commonGroup": "Early avialan", "family": "Archaeopterygidae",
+    "taxonomy": ["Animalia", "Chordata", "Dinosauria", "Avialae"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 153, "ageEndMa": 148, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "Senckenberg Naturmuseum: Archaeopteryx", "url": "https://museumfrankfurt.senckenberg.de/en/exhibition/highlight/archaeopteryx-nr-11/", "kind": "museum collection", "note": "Connects Archaeopteryx specimens to the Late Jurassic Solnhofen limestone, around 150 Ma."}]
+  },
+  "Spinosaurus": {
+    "realm": "land", "commonName": "Spinosaurus", "commonGroup": "Spinosaurid theropod", "family": "Spinosauridae",
+    "taxonomy": ["Animalia", "Chordata", "Dinosauria", "Theropoda"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 99, "ageEndMa": 93.5, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "Natural History Museum, London: Spinosaurus", "url": "https://www.nhm.ac.uk/discover/dino-directory/spinosaurus.html", "kind": "museum", "note": "Gives a Late Cretaceous range of about 99–93.5 Ma; aquatic ecology remains actively debated."}]
+  },
+  "Pteranodon": {
+    "realm": "sky", "commonName": "Pteranodon", "commonGroup": "Pteranodontid pterosaur", "family": "Pteranodontidae",
+    "taxonomy": ["Animalia", "Chordata", "Pterosauria", "Pterodactyloidea"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 86, "ageEndMa": 84, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "American Museum of Natural History: Pteranodon longiceps", "url": "https://www.amnh.org/explore/news-blogs/pteranodon-longiceps", "kind": "museum/research", "note": "Dates Pteranodon longiceps to about 85 Ma; check species distinction and genus-wide span."}]
+  },
+  "Basilosaurus": {
+    "realm": "ocean", "commonName": "Basilosaurus", "commonGroup": "Basilosaurid whale", "family": "Basilosauridae",
+    "taxonomy": ["Animalia", "Chordata", "Mammalia", "Cetacea"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 41, "ageEndMa": 34, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "University of Michigan Museum of Paleontology: Basilosaurus isis", "url": "https://lsa.umich.edu/paleontology/resources/beyond-exhibits/basilosaurus-isis.html", "kind": "university museum", "note": "Describes a late Eocene specimen and its Priabonian stage; range is approximately 38–34 Ma for that species."}]
+  },
+  "Uintatherium": {
+    "realm": "land", "commonName": "Uintatherium", "commonGroup": "Uintathere", "family": "Uintatheriidae",
+    "taxonomy": ["Animalia", "Chordata", "Mammalia", "Dinocerata"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 48, "ageEndMa": 37, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "Smithsonian National Museum of Natural History collection", "url": "https://www.si.edu/object/nmnhpaleobiology_3382592", "kind": "museum specimen record", "note": "Catalogs Uintatherium anceps from the Eocene Bridgerian; genus endpoints require species/locality review."}]
+  },
+  "Livyatan": {
+    "realm": "ocean", "commonName": "Raptorial sperm whale", "commonGroup": "Stem physeteroid whale", "family": "Physeteroidea (family placement uncertain)",
+    "taxonomy": ["Animalia", "Chordata", "Mammalia", "Cetacea", "Odontoceti"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 9.9, "ageEndMa": 8.9, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "Lambert et al. (2010), Nature: Livyatan melvillei", "url": "https://doi.org/10.1038/nature09067", "kind": "peer-reviewed description", "note": "Original species description and type locality; originally assigned an age near 12–13 Ma."}, {"name": "Bianucci et al. (2016), Zoological Journal of the Linnean Society", "url": "https://doi.org/10.1111/zoj.12456", "kind": "peer-reviewed stratigraphic revision", "note": "Redates the Cerro Colorado type locality to 9.9–8.9 Ma using associated diatoms and Ar/Ar dating; this narrower range is used for the known type occurrence."}]
+  },
+  "Chalicotherium": {
+    "realm": "land", "commonName": "Clawed chalicothere", "commonGroup": "Chalicotheriine perissodactyl", "family": "Chalicotheriidae",
+    "taxonomy": ["Animalia", "Chordata", "Mammalia", "Perissodactyla"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 16, "ageEndMa": 7, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "Zoological Journal of the Linnean Society: Chalicotheriinae revision", "url": "https://doi.org/10.1111/j.1096-3642.2007.00327.x", "kind": "peer-reviewed taxonomy and fossil study", "note": "Reports Chalicotherium remains in middle/late Miocene European localities and discusses genus-level nomenclature."}]
+  },
+  "Smilodon": {
+    "realm": "land", "commonName": "Saber-toothed cat", "commonGroup": "Machairodont cat", "family": "Felidae",
+    "taxonomy": ["Animalia", "Chordata", "Mammalia", "Carnivora", "Felidae"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 2.5, "ageEndMa": 0.01, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "U.S. National Park Service: Big cats", "url": "https://www.nps.gov/articles/000/the-big-cats.htm", "kind": "federal science agency", "note": "Dates the earliest Smilodon to about 2.5 Ma and extinction to roughly 10,000 years ago."}]
+  },
+  "Megaloceros": {
+    "realm": "land", "commonName": "Giant deer", "commonGroup": "Giant cervid", "family": "Cervidae",
+    "taxonomy": ["Animalia", "Chordata", "Mammalia", "Artiodactyla", "Cervidae"], "iconic": true, "kidSafe": true, "funFacts": [],
+    "ageStartMa": 0.4, "ageEndMa": 0.008, "reviewBatch": "deep-time-2026-11",
+    "sources": [{"name": "Natural History Museum, London: Irish elk", "url": "https://www.nhm.ac.uk/discover/irish-elk-giant-deer.html", "kind": "museum/research", "note": "Reports a fossil record from about 400,000 to 8,000 years ago."}]
   }
 }
